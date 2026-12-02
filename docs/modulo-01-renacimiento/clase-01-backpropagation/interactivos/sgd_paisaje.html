@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>GD vs SGD: La Brújula con Niebla — Aetheris</title>
+<style>
+  :root {
+    --bg: #0b0914; --card: #131020; --border: rgba(168,85,247,0.3);
+    --text: #f3f0ff; --muted: #a69ec2; --purple: #a855f7; --cyan: #0ea5e9; --rose: #f43f5e;
+  }
+  * { box-sizing: border-box; font-family: 'Inter', system-ui, sans-serif; }
+  body { margin: 0; padding: 14px; background: var(--bg); color: var(--text); }
+  .wrap { display: grid; grid-template-columns: 1fr 250px; gap: 14px; align-items: start; }
+  @media (max-width: 680px) { .wrap { grid-template-columns: 1fr; } }
+  .box {
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px;
+  }
+  canvas { width: 100%; height: auto; border-radius: 8px; display: block; background: #07050d; }
+  .ctrl { display: flex; flex-direction: column; gap: 11px; }
+  .slider-row { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); }
+  .slider-row strong { color: #c084fc; font-family: monospace; }
+  input[type="range"] { width: 100%; accent-color: var(--purple); cursor: pointer; }
+  button {
+    padding: 9px 12px; border-radius: 8px; border: 1px solid #c084fc;
+    background: linear-gradient(135deg, #6b21a8, #9333ea); color: #fff;
+    font-weight: 700; font-size: 12.5px; cursor: pointer;
+  }
+  button.sec { background: transparent; border-color: var(--border); color: var(--text); }
+  .legend { display: flex; gap: 14px; font-size: 11.5px; color: var(--muted); margin-top: 8px; flex-wrap: wrap; }
+  .sw { display: inline-block; width: 14px; height: 3px; vertical-align: middle; margin-right: 5px; border-radius: 2px; }
+  .note {
+    font-size: 12px; line-height: 1.45; color: var(--muted);
+    background: rgba(168,85,247,0.08); padding: 9px 10px; border-radius: 8px;
+    border-left: 3px solid var(--purple);
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="box">
+    <canvas id="cv" width="440" height="330"></canvas>
+    <div class="legend">
+      <span><span class="sw" style="background:#0ea5e9"></span>Batch GD (gradiente exacto, todo el dataset)</span>
+      <span><span class="sw" style="background:#f43f5e"></span>SGD (estimador ruidoso por mini-batch)</span>
+      <span><span class="sw" style="background:#10b981; height:8px; width:8px; border-radius:50%;"></span>Mínimo global ★</span>
+    </div>
+  </div>
+  <div class="box ctrl">
+    <div>
+      <div class="slider-row"><span>Tasa de aprendizaje (η)</span><strong id="v_lr">0.12</strong></div>
+      <input type="range" id="lr" min="0.03" max="0.28" step="0.01" value="0.12" oninput="runSim()" />
+    </div>
+    <div>
+      <div class="slider-row"><span>Ruido estocástico (1 / batch)</span><strong id="v_noise">0.65</strong></div>
+      <input type="range" id="noise" min="0.1" max="1.6" step="0.05" value="0.65" oninput="runSim()" />
+    </div>
+    <div>
+      <div class="slider-row"><span>Pasos de entrenamiento</span><strong id="v_steps">35</strong></div>
+      <input type="range" id="steps" min="10" max="60" step="5" value="35" oninput="runSim()" />
+    </div>
+    <button onclick="newSeed()">🎲 Nueva Muestra Estocástica</button>
+    <div class="note">
+      <strong>¿Por qué "estocástico"?</strong><br/>
+      En cada paso, SGD solo mira una muestra (o <em>mini-batch</em>). Su gradiente <strong>aproxima</strong> la pendiente real sin calcularla sobre millones de datos: oscila alrededor del valle, pero converge rápido y barato.
+    </div>
+  </div>
+</div>
+
+<script>
+const cv = document.getElementById('cv');
+const ctx = cv.getContext('2d');
+let seed = 42;
+
+function randn() {
+  // Box-Muller determinista por semilla
+  seed = (seed * 1664525 + 1013904223) % 4294967296;
+  const u1 = Math.max(1e-6, seed / 4294967296);
+  seed = (seed * 1664525 + 1013904223) % 4294967296;
+  const u2 = seed / 4294967296;
+  return Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
+}
+
+// Superficie de pérdida elíptica rotada (valle alargado clásico)
+function loss(w1, w2) {
+  const u = (w1 - 0.2) * Math.cos(0.45) + (w2 + 0.1) * Math.sin(0.45);
+  const v = -(w1 - 0.2) * Math.sin(0.45) + (w2 + 0.1) * Math.cos(0.45);
+  return 0.6 * u * u + 4.2 * v * v;
+}
+
+function grad(w1, w2) {
+  const eps = 1e-4;
+  return [
+    (loss(w1 + eps, w2) - loss(w1 - eps, w2)) / (2 * eps),
+    (loss(w1, w2 + eps) - loss(w1, w2 - eps)) / (2 * eps)
+  ];
+}
+
+function toPx(w1, w2) {
+  const x = ((w1 + 2.5) / 5.0) * cv.width;
+  const y = ((2.0 - w2) / 4.0) * cv.height;
+  return [x, y];
+}
+
+let currentBaseSeed = 1337;
+function newSeed() {
+  currentBaseSeed = Math.floor(Math.random() * 100000);
+  runSim();
+}
+
+function runSim() {
+  const lr = parseFloat(document.getElementById('lr').value);
+  const noise = parseFloat(document.getElementById('noise').value);
+  const steps = parseInt(document.getElementById('steps').value, 10);
+  document.getElementById('v_lr').textContent = lr.toFixed(2);
+  document.getElementById('v_noise').textContent = noise.toFixed(2);
+  document.getElementById('v_steps').textContent = steps;
+
+  const W = cv.width, H = cv.height;
+  const img = ctx.createImageData(W, H);
+  const d = img.data;
+  for (let py = 0; py < H; py++) {
+    const w2 = 2.0 - (py / H) * 4.0;
+    for (let px = 0; px < W; px++) {
+      const w1 = -2.5 + (px / W) * 5.0;
+      const L = loss(w1, w2);
+      const band = Math.abs(Math.sin(Math.sqrt(L) * 4.5)) < 0.08 ? 28 : 0;
+      const norm = Math.min(1, L / 14);
+      const idx = (py * W + px) * 4;
+      d[idx]     = Math.min(255, Math.round(14 + norm * 72 + band));
+      d[idx + 1] = Math.min(255, Math.round(10 + norm * 20 + band * 0.6));
+      d[idx + 2] = Math.min(255, Math.round(28 + norm * 125 + band * 1.4));
+      d[idx + 3] = 255;
+    }
+  }
+  ctx.putImageData(img, 0, 0);
+
+  // Punto inicial
+  const start = [-2.0, 1.35];
+
+  // Trayectoria Batch GD
+  let gd = [[...start]];
+  for (let i = 0; i < steps; i++) {
+    const [w1, w2] = gd[gd.length - 1];
+    const [g1, g2] = grad(w1, w2);
+    gd.push([w1 - lr * g1, w2 - lr * g2]);
+  }
+
+  // Trayectoria SGD
+  seed = currentBaseSeed;
+  let sgd = [[...start]];
+  for (let i = 0; i < steps; i++) {
+    const [w1, w2] = sgd[sgd.length - 1];
+    const [g1, g2] = grad(w1, w2);
+    const n1 = randn() * noise;
+    const n2 = randn() * noise;
+    sgd.push([w1 - lr * (g1 + n1), w2 - lr * (g2 + n2)]);
+  }
+
+  function drawPath(path, color) {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2.3;
+    ctx.beginPath();
+    path.forEach((p, idx) => {
+      const [x, y] = toPx(p[0], p[1]);
+      if (idx === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+    path.forEach((p, idx) => {
+      if (idx % 3 === 0 || idx === path.length - 1) {
+        const [x, y] = toPx(p[0], p[1]);
+        ctx.beginPath();
+        ctx.arc(x, y, idx === path.length - 1 ? 4.5 : 2.3, 0, Math.PI * 2);
+        ctx.fillStyle = color;
+        ctx.fill();
+      }
+    });
+  }
+
+  drawPath(gd, '#0ea5e9');
+  drawPath(sgd, '#f43f5e');
+
+  // Inicio y mínimo
+  const [sx, sy] = toPx(start[0], start[1]);
+  ctx.beginPath(); ctx.arc(sx, sy, 5.5, 0, Math.PI * 2); ctx.fillStyle = '#ffffff'; ctx.fill();
+  ctx.fillStyle = '#ffffff'; ctx.font = 'bold 11px monospace'; ctx.fillText('Inicio (w₀)', sx + 8, sy - 6);
+
+  const [mx, my] = toPx(0.2, -0.1);
+  ctx.beginPath(); ctx.arc(mx, my, 6, 0, Math.PI * 2); ctx.fillStyle = '#10b981'; ctx.fill();
+  ctx.fillStyle = '#6ee7b7'; ctx.fillText('Mínimo ★', mx + 9, my + 4);
+}
+
+runSim();
+</script>
+</body>
+</html>

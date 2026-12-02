@@ -1,0 +1,81 @@
+# Tarea de Profundización — Clase 1
+
+> **Filosofía Aetheris:** No hay calificaciones tradicionales. Esta tarea está diseñada para que pongas a prueba tu intuición matemática y compruebes con lápiz y papel por qué el Deep Learning estuvo estancado durante años antes de ReLU.
+
+---
+
+## Enunciado
+
+!!! question "Pregunta de Investigación"
+    Calcula la derivada exacta de la función **Sigmoide** $\sigma(x) = \frac{1}{1 + e^{-x}}$.  
+    Explica matemáticamente por qué el valor máximo de esta derivada ($0.25$) **destruye el aprendizaje en redes de más de 5 capas**, y compara este comportamiento con la derivada de **ReLU**.
+
+---
+
+## Pistas antes de abrir la solución
+
+1. Reescribe la sigmoide como $(1 + e^{-x})^{-1}$ y aplica la regla de la cadena.
+2. Para encontrar el máximo de $\sigma'(x)$, define $p = \sigma(x) \in (0, 1)$ y maximiza la parábola $f(p) = p(1 - p)$.
+3. Vuelve a la ecuación del Efecto Dominó de la [Sesión 1A](sesion-1a-teoria.md) y evalúa qué sucede cuando multiplicas $L = 5$ o $L = 10$ factores menores o iguales a $0.25$.
+
+---
+
+## Solución de Referencia
+
+??? success "Desplegar solución matemática completa"
+
+    ### A. Derivada exacta de la Sigmoide
+
+    Partimos de $\sigma(x) = \frac{1}{1 + e^{-x}} = (1 + e^{-x})^{-1}$:
+
+    $$
+    \begin{aligned}
+    \sigma'(x)
+    &= -(1 + e^{-x})^{-2}\bigl(-e^{-x}\bigr) \\
+    &= \frac{e^{-x}}{(1 + e^{-x})^2} \\
+    &= \frac{1}{1 + e^{-x}} \cdot \frac{(1 + e^{-x}) - 1}{1 + e^{-x}} \\
+    &= \sigma(x)\bigl(1 - \sigma(x)\bigr)
+    \end{aligned}
+    $$
+
+    ---
+
+    ### B. El colapso en redes profundas (Desvanecimiento del Gradiente)
+
+    Sea $p = \sigma(x) \in (0, 1)$. La función $f(p) = p(1 - p)$ alcanza su máximo global en $p = 0.5$ (es decir, en $x = 0$), donde:
+
+    $$
+    \max_{x \in \mathbb{R}} \sigma'(x) = \sigma'(0) = 0.5 \cdot (1 - 0.5) = \mathbf{0.25}
+    $$
+
+    En una red de $L$ capas, el gradiente que llega a la primera matriz de pesos $\prm{W_1}$ multiplica las derivadas locales de todas las capas posteriores:
+
+    $$
+    \bwd{\frac{\partial \loss}{\partial W_1}} \propto \prod_{l=1}^{L} \sigma'(\fwd{z_l}) \, \prm{W_l}
+    $$
+
+    Incluso en el **mejor escenario posible** ($\sigma'(z_l) = 0.25$ en todas las capas y pesos unitarios):
+
+    | Profundidad ($L$) | Factor máximo $(0.25)^L$ | Efecto sobre la señal de error |
+    | :---: | :---: | :--- |
+    | 1 capa | $0.25$ | Atenuación leve |
+    | 3 capas | $0.0156$ | Menos del 2% del gradiente original |
+    | **5 capas** | **$0.000976$** | **Menos del 0.1% — las primeras capas casi no aprenden** |
+    | 10 capas | $9.5 \times 10^{-7}$ | Gradiente prácticamente nulo (*Vanishing Gradient*) |
+
+    Si además alguna neurona cae en zona saturada ($|z_l|$ grande), su derivada $\sigma'(z_l) \approx 0$ apaga el gradiente de inmediato.
+
+    ---
+
+    ### C. Comparación con ReLU
+
+    $$
+    \ReLU(x) = \max(0, x) \implies \ReLU'(x) =
+    \begin{cases}
+    1 & \text{si } x > 0 \\
+    0 & \text{si } x < 0
+    \end{cases}
+    $$
+
+    - **Ventaja decisiva:** Para neuronas activas ($x > 0$), multiplicar por **$1$** a través de decenas de capas preserva la magnitud del gradiente sin atenuación exponencial ($1^L = 1$).
+    - **Contrapartida (*Dying ReLU*):** Si una actualización demasiado grande empuja los pesos de una neurona a producir siempre $z < 0$, su derivada será $0$ permanentemente y la neurona dejará de actualizarse. Variantes como *Leaky ReLU*, *ELU* o *GELU* mitigan este efecto.

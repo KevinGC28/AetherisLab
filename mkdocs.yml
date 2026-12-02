@@ -1,0 +1,110 @@
+site_name: "Aetheris — Semillero de Investigación en ML"
+site_description: "Semillero de Investigación en Machine Learning de estudiantes para estudiantes. De Backpropagation a Transformers con rigor matemático, intuición visual y código desde cero."
+site_author: "Kevin Giraldo Castañeda"
+repo_name: "AetherisLab"
+repo_url: "https://github.com/KevinGC28/AetherisLab.git"
+
+theme:
+  name: material
+  language: es
+  icon:
+    logo: material/atom-variant
+    repo: fontawesome/brands/github
+  font:
+    text: Inter
+    code: JetBrains Mono
+  palette:
+    # Modo Oscuro por defecto: Negro con Morado
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: deep purple
+      accent: purple
+      toggle:
+        icon: material/weather-sunny
+        name: Cambiar a modo claro (Blanco y Morado)
+    # Modo Claro: Blanco con Morado
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: deep purple
+      accent: purple
+      toggle:
+        icon: material/weather-night
+        name: Cambiar a modo oscuro (Negro y Morado)
+  features:
+    - navigation.instant
+    - navigation.tracking
+    - navigation.tabs
+    - navigation.tabs.sticky
+    - navigation.sections
+    - navigation.expand
+    - navigation.indexes
+    - navigation.top
+    - navigation.footer
+    - toc.follow
+    - search.suggest
+    - search.highlight
+    - content.tabs.link
+    - content.code.copy
+    - content.code.annotate
+
+markdown_extensions:
+  - abbr
+  - admonition
+  - attr_list
+  - def_list
+  - footnotes
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+      toc_depth: 3
+  - pymdownx.arithmatex:
+      generic: true
+  - pymdownx.betterem
+  - pymdownx.caret
+  - pymdownx.details
+  - pymdownx.emoji:
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
+  - pymdownx.highlight:
+      anchor_linenums: true
+      line_spans: __span
+      pygments_lang_class: true
+  - pymdownx.inlinehilite
+  - pymdownx.keys
+  - pymdownx.mark
+  - pymdownx.smartsymbols
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.tasklist:
+      custom_checkbox: true
+  - pymdownx.tilde
+
+extra_css:
+  - assets/stylesheets/extra.css
+
+extra_javascript:
+  - assets/javascripts/mathjax.js
+  - https://unpkg.com/mathjax@3/es5/tex-mml-chtml.js
+
+nav:
+  - Inicio: index.md
+  - Módulo 1 · Renacimiento y Visión:
+      - modulo-01-renacimiento/index.md
+      - Clase 1 · Backpropagation:
+          - modulo-01-renacimiento/clase-01-backpropagation/index.md
+          - Sesión 1A · Teoría y Matemática: modulo-01-renacimiento/clase-01-backpropagation/sesion-1a-teoria.md
+          - Sesión 1B · Código y Geometría: modulo-01-renacimiento/clase-01-backpropagation/sesion-1b-codigo.md
+          - Tarea de Profundización: modulo-01-renacimiento/clase-01-backpropagation/tarea.md
+          - Referencias y Lecturas: modulo-01-renacimiento/clase-01-backpropagation/referencias.md
+
+extra:
+  social:
+    - icon: fontawesome/brands/github
+      link: https://github.com/AetherisLab/AetherisLab
+  generator: false
