@@ -61,9 +61,9 @@ Al finalizar la Clase 1 podrás:
 
 En todas las ecuaciones y simuladores de esta clase mantendremos una paleta visual constante para que identifiques de un vistazo qué papel juega cada símbolo:
 
-<div class="color-legend">
-  <span class="legend-pill"><span class="legend-dot dot-fwd"></span> Azul: Flujo Forward ($x, z, a, \hat{y}$)</span>
-  <span class="legend-pill"><span class="legend-dot dot-prm"></span> Verde: Parámetros entrenables ($w, b, W$)</span>
-  <span class="legend-pill"><span class="legend-dot dot-bwd"></span> Rojo/Rosa: Señales de error y gradientes ($\delta, \frac{\partial \mathcal{L}}{\partial w}$)</span>
-  <span class="legend-pill"><span class="legend-dot dot-acc"></span> Morado: Función de pérdida y conceptos clave ($\mathcal{L}, y$)</span>
+<div class="color-legend" markdown="1">
+  <span class="legend-pill" markdown="span"><span class="legend-dot dot-fwd"></span> Azul: Flujo Forward ($x, z, a, \hat{y}$)</span>
+  <span class="legend-pill" markdown="span"><span class="legend-dot dot-prm"></span> Verde: Parámetros entrenables ($w, b, W$)</span>
+  <span class="legend-pill" markdown="span"><span class="legend-dot dot-bwd"></span> Rojo/Rosa: Señales de error y gradientes ($\delta, \frac{\partial \mathcal{L}}{\partial w}$)</span>
+  <span class="legend-pill" markdown="span"><span class="legend-dot dot-acc"></span> Morado: Función de pérdida y conceptos clave ($\mathcal{L}, y$)</span>
 </div>

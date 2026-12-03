@@ -48,10 +48,10 @@
     \max_{x \in \mathbb{R}} \sigma'(x) = \sigma'(0) = 0.5 \cdot (1 - 0.5) = \mathbf{0.25}
     $$
 
-    En una red de $L$ capas, el gradiente que llega a la primera matriz de pesos $\prm{W_1}$ multiplica las derivadas locales de todas las capas posteriores:
+    En una red de $L$ capas, el gradiente que llega a la primera matriz de pesos $\textcolor{SeaGreen}{W_1}$ multiplica las derivadas locales de todas las capas posteriores:
 
     $$
-    \bwd{\frac{\partial \loss}{\partial W_1}} \propto \prod_{l=1}^{L} \sigma'(\fwd{z_l}) \, \prm{W_l}
+    \textcolor{WildStrawberry}{\frac{\partial \mathcal{L}}{\partial W_1}} \propto \prod_{l=1}^{L} \sigma'(\textcolor{CornflowerBlue}{z_l}) \, \textcolor{SeaGreen}{W_l}
     $$
 
     Incluso en el **mejor escenario posible** ($\sigma'(z_l) = 0.25$ en todas las capas y pesos unitarios):
@@ -70,7 +70,7 @@
     ### C. Comparación con ReLU
 
     $$
-    \ReLU(x) = \max(0, x) \implies \ReLU'(x) =
+    \operatorname{ReLU}(x) = \max(0, x) \implies \operatorname{ReLU}'(x) =
     \begin{cases}
     1 & \text{si } x > 0 \\
     0 & \text{si } x < 0

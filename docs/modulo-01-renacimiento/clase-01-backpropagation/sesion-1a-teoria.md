@@ -2,11 +2,11 @@
 
 **Módulo 1 · Clase 1** | *De la crisis de 1969 al corazón matemático de Backpropagation*
 
-<div class="color-legend">
-  <span class="legend-pill"><span class="legend-dot dot-fwd"></span> Azul: Flujo Forward ($\fwd{x, z, a, \hat{y}}$)</span>
-  <span class="legend-pill"><span class="legend-dot dot-prm"></span> Verde: Parámetros entrenables ($\prm{w, b, W}$)</span>
-  <span class="legend-pill"><span class="legend-dot dot-bwd"></span> Rojo: Gradientes y errores Backward ($\bwd{\delta, \partial \loss / \partial w}$)</span>
-  <span class="legend-pill"><span class="legend-dot dot-acc"></span> Morado: Pérdida y objetivos ($\acc{\loss, y}$)</span>
+<div class="color-legend" markdown="1">
+  <span class="legend-pill" markdown="span"><span class="legend-dot dot-fwd"></span> Azul: Flujo Forward ($x, z, a, \hat{y}$)</span>
+  <span class="legend-pill" markdown="span"><span class="legend-dot dot-prm"></span> Verde: Parámetros entrenables ($w, b, W$)</span>
+  <span class="legend-pill" markdown="span"><span class="legend-dot dot-bwd"></span> Rojo/Rosa: Señales de error y gradientes ($\delta, \frac{\partial \mathcal{L}}{\partial w}$)</span>
+  <span class="legend-pill" markdown="span"><span class="legend-dot dot-acc"></span> Morado: Función de pérdida y conceptos clave ($\mathcal{L}, y$)</span>
 </div>
 
 ---
@@ -60,11 +60,11 @@ En 1989, **George Cybenko** (sin entrenar ninguna red, usando análisis funciona
 
 En lugar de saltar directo a tensores multidimensionales, construiremos Backpropagation en **4 peldaños progresivos**. Si dominas la red de 1 neurona por capa, ya dominas el 95% del algoritmo real.
 
-### Peldaño 1 — El *Forward Pass* en una Red "Tubo" ($1 \to 1 \to 1$)
+### Peldaño 1 — El *Forward Pass* en una Red
 
 Imagina una red de **3 capas**, con **exactamente 1 neurona en cada capa**, activación sigmoide $\sigma(\cdot)$ y un solo dato de entrada $(\fwd{x}, \acc{y})$:
 
-<div class="math-card">
+<div class="math-card" markdown="1" markdownm="1">
   <div class="math-card-title">Forward Pass · Propagación hacia adelante (1 neurona por capa)</div>
 
 $$
@@ -88,7 +88,7 @@ Ahora viene la pregunta central: *si muevo ligeramente el peso $\prm{w_1}$ en la
 
 Si la expandimos por la regla de la cadena desde $\acc{\loss}$ hasta $\prm{w_1}$, obtenemos una cadena de derivadas locales:
 
-<div class="math-card">
+<div class="math-card" markdown="1">
   <div class="math-card-title">Regla de la Cadena · Efecto Dominó desde la salida hasta w₁</div>
 
 $$
@@ -105,7 +105,7 @@ $$
 
 Aquí está la genialidad computacional de Backpropagation: **no recalculamos esta cadena desde cero para cada peso**. Definimos la **señal de error local** de la capa $l$ como $\bwd{\delta_l \equiv \frac{\partial \loss}{\partial z_l}}$ y avanzamos **de derecha a izquierda reutilizando lo ya calculado** (programación dinámica):
 
-<div class="math-card">
+<div class="math-card" markdown="1" >
   <div class="math-card-title">Recurrencia de Backpropagation (Escalar, 3 Capas)</div>
 
 $$
@@ -115,6 +115,7 @@ $$
 \text{Capa 1 (Entrada):} \qquad & \bwd{\delta_1} = \bwd{\delta_2} \cdot \prm{w_2} \cdot \sigma'(\fwd{z_1}), \qquad & \bwd{\frac{\partial \loss}{\partial w_1}} &= \bwd{\delta_1} \cdot \fwd{x}
 \end{aligned}
 $$
+
 
 </div>
 
@@ -134,7 +135,7 @@ Y para los sesgos (*biases*), como $\frac{\partial z_l}{\partial b_l} = 1$, el g
 
 Calcular los gradientes una sola vez solo nos dice **en qué dirección crece el error**. Para que la red aprenda, repetimos iterativamente la regla de **Descenso de Gradiente**, dando un paso en dirección *opuesta* al gradiente con una tasa de aprendizaje $\eta > 0$:
 
-<div class="math-card">
+<div class="math-card" markdown="1">
   <div class="math-card-title">Actualización Iterativa de Parámetros</div>
 
 $$
@@ -155,7 +156,7 @@ Calcular $\nabla \acc{\loss_{\text{real}}}$ exacto obligaría a hacer un *forwar
 
 En **Descenso de Gradiente Estocástico (SGD)** (y su versión práctica, *Mini-batch SGD*), en cada iteración tomamos una **muestra aleatoria** $B$ mucho más pequeña ($|B| \ll N$, por ejemplo 1 o 32 ejemplos) y calculamos su gradiente:
 
-<div class="math-card">
+<div class="math-card" markdown="1">
   <div class="math-card-title">Estimador Estocástico del Gradiente</div>
 
 $$
@@ -179,13 +180,13 @@ $$
 
 ---
 
-### Peldaño 4 — Generalización a $N$ Neuronas en las 3 Capas (Forma Matricial)
+### Peldaño 4 — Generalización a **N#** Neuronas en las 3 Capas (Forma Matricial)
 
 Cuando pasamos de 1 neurona por capa a una red real con $n_0, n_1, n_2, n_3$ neuronas por capa, **la lógica matemática no cambia en absoluto**. Simplemente empaquetamos todos los escalares en vectores y matrices:
 
-<div class="figure-card">
+<div class="figure-card"  markdown="1" >
   <img src="../assets/escalar_vs_matricial.svg" alt="Comparación entre red escalar 1-1-1 y generalización matricial de N neuronas por capa" />
-  <div class="figure-caption">
+  <div class="figure-caption"  markdown="span" >
     <strong>Figura 1:</strong> La transición de la red "tubo" (izquierda) a capas densas de $N$ neuronas (derecha) conserva exactamente las mismas 3 ecuaciones estructurales. El producto escalar se convierte en multiplicación matricial y la derivada local pasa a multiplicarse elemento a elemento ($\odot$, producto de Hadamard).
   </div>
 </div>
@@ -241,7 +242,7 @@ Desde la perspectiva estadística de los **Modelos Lineales Generalizados (GLMs)
 
 **Propiedad clave para el tablero:** Cuando combinas la activación canónica con su pérdida natural (*Negative Log-Likelihood*), la derivada de la función de activación **se cancela algebraicamente** en la regla de la cadena y el gradiente respecto al logit $\fwd{z}$ queda extraordinariamente limpio:
 
-<div class="math-card">
+<div class="math-card" markdown="1">
   <div class="math-card-title">Cancelación Canónica en la Capa de Salida</div>
 
 $$
@@ -278,7 +279,7 @@ Apilar 100 capas lineales sin activación no lineal equivale matemáticamente a 
 
 La función sigmoide $\sigma(t) = \frac{1}{1+e^{-t}}$ no fue inventada al azar por ingenieros de IA: es la solución exacta de la **Ecuación Diferencial Logística** (clásica en biología de poblaciones y sistemas con saturación):
 
-<div class="math-card">
+<div class="math-card" markdown="1">
   <div class="math-card-title">Ecuación Diferencial Logística</div>
 
 $$
@@ -303,9 +304,9 @@ Además, la sigmoide nos da la **intuición visual más bella del Teorema de Cyb
 
 Hemos visto por qué la Sigmoide fue la protagonista de 1986 y 1989. Sin embargo, observa con atención el **panel derecho** de la siguiente figura:
 
-<div class="figure-card">
+<div class="figure-card"  markdown="1" >
   <img src="../assets/activaciones_derivadas.svg" alt="Comparación de Sigmoide, Tanh y ReLU junto con sus derivadas" />
-  <div class="figure-caption">
+  <div class="figure-caption"  markdown="span" >
     <strong>Figura 2:</strong> A la izquierda, las funciones de activación $\sigma(z)$, $\tanh(z)$ y $\ReLU(z)$. A la derecha, sus derivadas. Observa la línea punteada roja: la derivada de la Sigmoide <strong>nunca supera $0.25$</strong>, y en los extremos cae prácticamente a $0$.
   </div>
 </div>

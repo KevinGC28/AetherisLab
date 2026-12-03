@@ -1,12 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 370" role="img" aria-label="Comparación de funciones de activación Sigmoide, Tanh y ReLU junto con sus derivadas">
   <defs>
     <style>
-      .bg { fill: #0d0a18; }
-      .panel { fill: #141024; stroke: rgba(168,85,247,0.35); stroke-width: 1.2; }
-      .grid { stroke: rgba(255,255,255,0.08); stroke-width: 1; }
-      .axis { stroke: rgba(255,255,255,0.35); stroke-width: 1.4; }
-      .title { fill: #f3f0ff; font-family: Inter, system-ui, sans-serif; font-size: 15px; font-weight: 700; }
-      .lbl { fill: #a69ec2; font-family: monospace; font-size: 11px; }
+      .bg { fill: #09090b; }
+      .panel { fill: #111114; stroke: rgba(255,255,255,0.1); stroke-width: 1.2; }
+      .grid { stroke: rgba(255,255,255,0.07); stroke-width: 1; }
+      .axis { stroke: rgba(255,255,255,0.3); stroke-width: 1.4; }
+      .title { fill: #f4f4f5; font-family: Inter, system-ui, sans-serif; font-size: 15px; font-weight: 700; }
+      .lbl { fill: #a1a1aa; font-family: monospace; font-size: 11px; }
       .sig { fill: none; stroke: #c084fc; stroke-width: 3; }
       .tanh { fill: none; stroke: #0ea5e9; stroke-width: 2.6; }
       .relu { fill: none; stroke: #10b981; stroke-width: 2.8; }

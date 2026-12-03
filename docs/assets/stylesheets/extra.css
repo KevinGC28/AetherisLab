@@ -1,94 +1,166 @@
 /* ==========================================================================
    Aetheris — Semillero de Investigación en Machine Learning
-   Paleta Oficial: Negro con Morado (Dark) & Blanco con Morado (Light)
+   Estética Minimalista: Negro Puro + Acento Morado (Dark) / Blanco + Morado (Light)
    ========================================================================== */
 
-/* ---- Modo Oscuro: Negro profundo + Morado vibrante ---- */
-[data-md-color-scheme="slate"] {
-  --md-default-bg-color: #08070d;
-  --md-default-bg-color--light: #0f0d18;
-  --md-default-bg-color--lighter: #171424;
-  --md-default-bg-color--lightest: #211c33;
+/* ---- Modo Oscuro: Negro minimalista con morado pastel como acento ---- */
+[data-md-color-scheme="slate"],
+[data-md-color-scheme="slate"][data-md-color-primary="black"] {
+  --md-default-bg-color: #09090b;
+  --md-default-bg-color--light: #111114;
+  --md-default-bg-color--lighter: #18181b;
+  --md-default-bg-color--lightest: #27272a;
 
-  --md-default-fg-color: #f4f2fa;
-  --md-default-fg-color--light: #c8c2dc;
-  --md-default-fg-color--lighter: #8e86a8;
-  --md-default-fg-color--lightest: rgba(168, 85, 247, 0.16);
+  --md-default-fg-color: #f4f4f5;
+  --md-default-fg-color--light: #a1a1aa;
+  --md-default-fg-color--lighter: #71717a;
+  --md-default-fg-color--lightest: rgba(255, 255, 255, 0.08);
 
-  --md-primary-fg-color: #7e22ce;
-  --md-primary-fg-color--light: #a855f7;
-  --md-primary-fg-color--dark: #581c87;
-  --md-primary-bg-color: #ffffff;
+  --md-primary-fg-color: #09090b;
+  --md-primary-fg-color--light: #18181b;
+  --md-primary-fg-color--dark: #000000;
+  --md-primary-bg-color: #fafafa;
 
-  --md-accent-fg-color: #c084fc;
-  --md-accent-fg-color--transparent: rgba(192, 132, 252, 0.12);
+  --md-accent-fg-color: #e2a8f8;
+  --md-accent-fg-color--transparent: rgba(226, 168, 248, 0.14);
 
-  --md-code-bg-color: #110e1b;
-  --md-code-fg-color: #e9e4f8;
+  --md-typeset-a-color: #e2a8f8;
 
-  --aetheris-surface: #120f1d;
-  --aetheris-border: rgba(168, 85, 247, 0.28);
-  --aetheris-glow: rgba(147, 51, 234, 0.22);
-  --aetheris-math-bg: linear-gradient(135deg, rgba(126, 34, 206, 0.12), rgba(14, 165, 233, 0.06));
+  --md-code-bg-color: #111114;
+  --md-code-fg-color: #e4e4e7;
+
+  --aetheris-surface: #0f0f12;
+  --aetheris-border: rgba(255, 255, 255, 0.09);
+  --aetheris-border-hover: rgba(226, 168, 248, 0.45);
+  --aetheris-accent: #c084fc;
+  --aetheris-accent-soft: rgba(226, 168, 248, 0.12);
 }
 
-/* ---- Modo Claro: Blanco limpio + Morado real ---- */
-[data-md-color-scheme="default"] {
+/* ---- Modo Claro: Blanco limpio con morado rosado sobrio ---- */
+[data-md-color-scheme="default"],
+[data-md-color-scheme="default"][data-md-color-primary="white"] {
   --md-default-bg-color: #ffffff;
-  --md-default-bg-color--light: #faf7ff;
-  --md-default-bg-color--lighter: #f3ecff;
-  --md-default-bg-color--lightest: #e9ddff;
+  --md-default-bg-color--light: #fafafa;
+  --md-default-bg-color--lighter: #f4f4f5;
+  --md-default-bg-color--lightest: #e4e4e7;
 
-  --md-default-fg-color: #161321;
-  --md-default-fg-color--light: #473f5e;
-  --md-default-fg-color--lighter: #73698d;
-  --md-default-fg-color--lightest: rgba(126, 34, 206, 0.12);
+  --md-default-fg-color: #18181b;
+  --md-default-fg-color--light: #52525b;
+  --md-default-fg-color--lighter: #71717a;
+  --md-default-fg-color--lightest: rgba(0, 0, 0, 0.07);
 
-  --md-primary-fg-color: #6b21a8;
-  --md-primary-fg-color--light: #9333ea;
-  --md-primary-fg-color--dark: #4c1d95;
-  --md-primary-bg-color: #ffffff;
+  --md-primary-fg-color: #ffffff;
+  --md-primary-fg-color--light: #fafafa;
+  --md-primary-fg-color--dark: #f4f4f5;
+  --md-primary-bg-color: #18181b;
 
-  --md-accent-fg-color: #9333ea;
-  --md-accent-fg-color--transparent: rgba(147, 51, 234, 0.1);
+  --md-accent-fg-color: #a855c7;
+  --md-accent-fg-color--transparent: rgba(168, 85, 199, 0.1);
 
-  --md-code-bg-color: #f8f5ff;
-  --md-code-fg-color: #1f1633;
+  --md-typeset-a-color: #a855c7;
 
-  --aetheris-surface: #faf7ff;
-  --aetheris-border: rgba(126, 34, 206, 0.22);
-  --aetheris-glow: rgba(126, 34, 206, 0.12);
-  --aetheris-math-bg: linear-gradient(135deg, rgba(147, 51, 234, 0.07), rgba(14, 165, 233, 0.04));
+  --md-code-bg-color: #f4f4f5;
+  --md-code-fg-color: #18181b;
+
+  --aetheris-surface: #fafafa;
+  --aetheris-border: rgba(0, 0, 0, 0.09);
+  --aetheris-border-hover: rgba(168, 85, 199, 0.4);
+  --aetheris-accent: #a855c7;
+  --aetheris-accent-soft: rgba(168, 85, 199, 0.08);
 }
 
-/* ---- Header y barra de navegación ---- */
-.md-header {
-  background: linear-gradient(90deg, #12081f 0%, #3b0764 55%, #581c87 100%);
-  box-shadow: 0 2px 18px var(--aetheris-glow);
+/* ---- Header y Tabs Minimalistas ---- */
+[data-md-color-scheme="slate"] .md-header,
+[data-md-color-scheme="slate"] .md-tabs {
+  background-color: #050507;
+  border-bottom: 1px solid var(--aetheris-border);
+  box-shadow: none;
 }
 
-.md-tabs {
-  background-color: #160a26;
-  border-bottom: 1px solid rgba(192, 132, 252, 0.2);
-}
-
-[data-md-color-scheme="default"] .md-header {
-  background: linear-gradient(90deg, #4c1d95 0%, #6b21a8 60%, #7e22ce 100%);
-}
-
+[data-md-color-scheme="default"] .md-header,
 [data-md-color-scheme="default"] .md-tabs {
-  background-color: #581c87;
+  background-color: #ffffff;
+  color: #18181b;
+  border-bottom: 1px solid var(--aetheris-border);
+  box-shadow: none;
 }
 
-/* ---- Hero banner de portada ---- */
+.md-tabs__link--active,
+.md-tabs__link:hover {
+  color: var(--md-accent-fg-color) !important;
+}
+
+/* ---- Menús laterales y Tabla de Contenidos (sin azul por defecto) ---- */
+.md-nav__link--active,
+.md-nav__item .md-nav__link--active,
+.md-nav__item .md-nav__link--active code,
+.md-nav__item--active>.md-nav__link,
+.md-nav--secondary .md-nav__link--active {
+  color: var(--md-typeset-a-color) !important;
+  font-weight: 600;
+}
+
+.md-nav__link:focus,
+.md-nav__link:hover,
+.md-sidebar .md-nav__link:hover {
+  color: var(--md-accent-fg-color) !important;
+}
+
+.md-typeset a:hover {
+  color: var(--md-accent-fg-color) !important;
+}
+
+/* ---- Colores de Ecuaciones MathJax (adaptados a oscuro y claro) ---- */
+[data-md-color-scheme="slate"] .math-fwd {
+  color: #38bdf8 !important;
+}
+
+[data-md-color-scheme="slate"] .math-prm {
+  color: #34d399 !important;
+}
+
+[data-md-color-scheme="slate"] .math-bwd {
+  color: #fb7185 !important;
+}
+
+[data-md-color-scheme="slate"] .math-acc {
+  color: #c084fc !important;
+}
+
+[data-md-color-scheme="default"] .math-fwd {
+  color: #0284c7 !important;
+}
+
+[data-md-color-scheme="default"] .math-prm {
+  color: #059669 !important;
+}
+
+[data-md-color-scheme="default"] .math-bwd {
+  color: #e11d48 !important;
+}
+
+[data-md-color-scheme="default"] .math-acc {
+  color: #7e22ce !important;
+}
+
+/* ---- Botones ---- */
+.md-typeset .md-button--primary {
+  background-color: var(--aetheris-accent);
+  border-color: var(--aetheris-accent);
+  color: #ffffff;
+}
+
+.md-typeset .md-button--primary:hover {
+  background-color: #7e22ce;
+  border-color: #7e22ce;
+}
+
+/* ---- Hero banner minimalista ---- */
 .aetheris-hero {
-  position: relative;
   padding: 2.2rem 2rem;
-  border-radius: 16px;
+  border-radius: 14px;
   border: 1px solid var(--aetheris-border);
-  background: radial-gradient(circle at top right, rgba(168, 85, 247, 0.22), transparent 55%),
-              var(--aetheris-surface);
-  box-shadow: 0 10px 30px var(--aetheris-glow);
+  background: var(--aetheris-surface);
   margin-bottom: 2rem;
 }
 
@@ -96,49 +168,49 @@
   margin-top: 0;
   margin-bottom: 0.6rem;
   font-weight: 800;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.03em;
 }
 
 .aetheris-badge {
   display: inline-block;
-  padding: 0.22rem 0.72rem;
+  padding: 0.2rem 0.68rem;
   border-radius: 999px;
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  background: rgba(168, 85, 247, 0.18);
+  background: var(--aetheris-accent-soft);
   color: var(--md-accent-fg-color);
-  border: 1px solid var(--aetheris-border);
-  margin-bottom: 0.8rem;
+  border: 1px solid var(--aetheris-border-hover);
+  margin-bottom: 0.85rem;
 }
 
-/* ---- Cajas de Ecuaciones Destacadas ---- */
+/* ---- Cajas de Ecuaciones Minimalistas ---- */
 .math-card {
-  padding: 1.15rem 1.4rem;
+  padding: 1.1rem 1.35rem;
   margin: 1.35rem 0;
-  border-radius: 12px;
+  border-radius: 10px;
   border: 1px solid var(--aetheris-border);
-  border-left: 4px solid #a855f7;
-  background: var(--aetheris-math-bg);
+  border-left: 3px solid var(--aetheris-accent);
+  background: var(--aetheris-surface);
   overflow-x: auto;
 }
 
 .math-card-title {
-  font-size: 0.78rem;
+  font-size: 0.74rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  color: var(--md-accent-fg-color);
-  margin-bottom: 0.4rem;
+  color: var(--md-default-fg-color--light);
+  margin-bottom: 0.35rem;
 }
 
 /* ---- Leyenda de Colores para Ecuaciones ---- */
 .color-legend {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.75rem;
-  padding: 0.75rem 1rem;
+  gap: 0.9rem;
+  padding: 0.7rem 1rem;
   border-radius: 10px;
   background: var(--aetheris-surface);
   border: 1px solid var(--aetheris-border);
@@ -149,30 +221,40 @@
 .legend-pill {
   display: inline-flex;
   align-items: center;
-  gap: 0.42rem;
-  font-weight: 600;
+  gap: 1rem;
+  font-weight: 500;
 }
 
 .legend-dot {
-  width: 10px;
-  height: 10px;
+  width: 9px;
+  height: 9px;
   border-radius: 50%;
   display: inline-block;
 }
 
-.dot-fwd { background: #0ea5e9; }
-.dot-prm { background: #10b981; }
-.dot-bwd { background: #f43f5e; }
-.dot-acc { background: #a855f7; }
+.dot-fwd {
+  background: #38bdf8;
+}
 
-/* ---- Contenedor para Widgets Interactivos Embebidos ---- */
+.dot-prm {
+  background: #34d399;
+}
+
+.dot-bwd {
+  background: #fb7185;
+}
+
+.dot-acc {
+  background: #a855f7;
+}
+
+/* ---- Contenedor para Widgets Interactivos ---- */
 .interactive-box {
   margin: 1.6rem 0;
-  border-radius: 14px;
+  border-radius: 12px;
   overflow: hidden;
   border: 1px solid var(--aetheris-border);
   background: var(--aetheris-surface);
-  box-shadow: 0 8px 26px var(--aetheris-glow);
 }
 
 .interactive-header {
@@ -180,11 +262,16 @@
   align-items: center;
   justify-content: space-between;
   padding: 0.65rem 1rem;
-  background: rgba(147, 51, 234, 0.14);
+  background: transparent;
   border-bottom: 1px solid var(--aetheris-border);
-  font-size: 0.82rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--md-default-fg-color--light);
+}
+
+.interactive-header span:first-child {
+  color: var(--md-default-fg-color);
   font-weight: 700;
-  color: var(--md-accent-fg-color);
 }
 
 .interactive-frame {
@@ -194,11 +281,11 @@
   background: transparent;
 }
 
-/* ---- Figuras SVG / Imágenes con Pie de Figura ---- */
+/* ---- Figuras SVG / Imágenes ---- */
 .figure-card {
   margin: 1.6rem 0;
   padding: 1rem;
-  border-radius: 14px;
+  border-radius: 12px;
   border: 1px solid var(--aetheris-border);
   background: var(--aetheris-surface);
   text-align: center;
@@ -212,22 +299,22 @@
 }
 
 .figure-caption {
-  margin-top: 0.7rem;
+  margin-top: 0.75rem;
   font-size: 0.82rem;
   color: var(--md-default-fg-color--light);
   text-align: left;
-  line-height: 1.45;
+  line-height: 1.5;
 }
 
-/* ---- Tarjetas de Cuadrícula (Módulos y Clases) ---- */
-.grid.cards > ul > li {
+/* ---- Tarjetas de Cuadrícula ---- */
+.grid.cards>ul>li {
   border-radius: 12px !important;
   border: 1px solid var(--aetheris-border) !important;
-  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+  background: var(--aetheris-surface) !important;
+  transition: border-color 0.18s ease, transform 0.18s ease;
 }
 
-.grid.cards > ul > li:hover {
+.grid.cards>ul>li:hover {
   transform: translateY(-2px);
-  border-color: #a855f7 !important;
-  box-shadow: 0 8px 24px var(--aetheris-glow);
+  border-color: var(--aetheris-border-hover) !important;
 }

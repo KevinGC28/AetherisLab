@@ -1,8 +1,9 @@
 site_name: "Aetheris — Semillero de Investigación en ML"
 site_description: "Semillero de Investigación en Machine Learning de estudiantes para estudiantes. De Backpropagation a Transformers con rigor matemático, intuición visual y código desde cero."
 site_author: "Kevin Giraldo Castañeda"
-repo_name: "AetherisLab"
-repo_url: "https://github.com/KevinGC28/AetherisLab.git"
+site_url: "https://kevingc28.github.io/AetherisLab/"
+repo_name: "KevinGC28/AetherisLab"
+repo_url: "https://github.com/KevinGC28/AetherisLab"
 
 theme:
   name: material
@@ -14,19 +15,17 @@ theme:
     text: Inter
     code: JetBrains Mono
   palette:
-    # Modo Oscuro por defecto: Negro con Morado
-    - media: "(prefers-color-scheme: dark)"
-      scheme: slate
-      primary: deep purple
-      accent: purple
+    # Modo Oscuro por defecto: Minimalista Negro + Acento Morado
+    - scheme: slate
+      primary: black
+      accent: deep purple
       toggle:
         icon: material/weather-sunny
         name: Cambiar a modo claro (Blanco y Morado)
-    # Modo Claro: Blanco con Morado
-    - media: "(prefers-color-scheme: light)"
-      scheme: default
-      primary: deep purple
-      accent: purple
+    # Modo Claro: Minimalista Blanco + Acento Morado
+    - scheme: default
+      primary: white
+      accent: deep purple
       toggle:
         icon: material/weather-night
         name: Cambiar a modo oscuro (Negro y Morado)
@@ -90,7 +89,7 @@ extra_css:
 
 extra_javascript:
   - assets/javascripts/mathjax.js
-  - https://unpkg.com/mathjax@3/es5/tex-mml-chtml.js
+  - https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js
 
 nav:
   - Inicio: index.md
@@ -106,5 +105,5 @@ nav:
 extra:
   social:
     - icon: fontawesome/brands/github
-      link: https://github.com/AetherisLab/AetherisLab
+      link: https://github.com/KevinGC28/AetherisLab
   generator: false

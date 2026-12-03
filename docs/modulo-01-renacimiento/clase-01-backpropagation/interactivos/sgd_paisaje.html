@@ -6,8 +6,8 @@
 <title>GD vs SGD: La Brújula con Niebla — Aetheris</title>
 <style>
   :root {
-    --bg: #0b0914; --card: #131020; --border: rgba(168,85,247,0.3);
-    --text: #f3f0ff; --muted: #a69ec2; --purple: #a855f7; --cyan: #0ea5e9; --rose: #f43f5e;
+    --bg: #09090b; --card: #111114; --border: rgba(255,255,255,0.1);
+    --text: #f4f4f5; --muted: #a1a1aa; --purple: #9333ea; --cyan: #38bdf8; --rose: #fb7185;
   }
   * { box-sizing: border-box; font-family: 'Inter', system-ui, sans-serif; }
   body { margin: 0; padding: 14px; background: var(--bg); color: var(--text); }
@@ -22,8 +22,8 @@
   .slider-row strong { color: #c084fc; font-family: monospace; }
   input[type="range"] { width: 100%; accent-color: var(--purple); cursor: pointer; }
   button {
-    padding: 9px 12px; border-radius: 8px; border: 1px solid #c084fc;
-    background: linear-gradient(135deg, #6b21a8, #9333ea); color: #fff;
+    padding: 9px 12px; border-radius: 8px; border: 1px solid #a855f7;
+    background: #9333ea; color: #fff;
     font-weight: 700; font-size: 12.5px; cursor: pointer;
   }
   button.sec { background: transparent; border-color: var(--border); color: var(--text); }
@@ -31,8 +31,8 @@
   .sw { display: inline-block; width: 14px; height: 3px; vertical-align: middle; margin-right: 5px; border-radius: 2px; }
   .note {
     font-size: 12px; line-height: 1.45; color: var(--muted);
-    background: rgba(168,85,247,0.08); padding: 9px 10px; border-radius: 8px;
-    border-left: 3px solid var(--purple);
+    background: #09090b; padding: 9px 10px; border-radius: 8px;
+    border: 1px solid var(--border); border-left: 3px solid var(--purple);
   }
 </style>
 </head>
@@ -127,9 +127,9 @@ function runSim() {
       const band = Math.abs(Math.sin(Math.sqrt(L) * 4.5)) < 0.08 ? 28 : 0;
       const norm = Math.min(1, L / 14);
       const idx = (py * W + px) * 4;
-      d[idx]     = Math.min(255, Math.round(14 + norm * 72 + band));
-      d[idx + 1] = Math.min(255, Math.round(10 + norm * 20 + band * 0.6));
-      d[idx + 2] = Math.min(255, Math.round(28 + norm * 125 + band * 1.4));
+      d[idx]     = Math.min(255, Math.round(10 + norm * 32 + band * 0.7));
+      d[idx + 1] = Math.min(255, Math.round(10 + norm * 24 + band * 0.5));
+      d[idx + 2] = Math.min(255, Math.round(14 + norm * 52 + band * 1.1));
       d[idx + 3] = 255;
     }
   }

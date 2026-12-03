@@ -6,15 +6,15 @@
 <title>Simulador Backpropagation 1-1-1 — Aetheris</title>
 <style>
   :root {
-    --bg: #0b0914;
-    --card: #131020;
-    --border: rgba(168, 85, 247, 0.3);
-    --text: #f3f0ff;
-    --muted: #a69ec2;
-    --purple: #a855f7;
-    --fwd: #0ea5e9;
-    --prm: #10b981;
-    --bwd: #f43f5e;
+    --bg: #09090b;
+    --card: #111114;
+    --border: rgba(255, 255, 255, 0.1);
+    --text: #f4f4f5;
+    --muted: #a1a1aa;
+    --purple: #9333ea;
+    --fwd: #38bdf8;
+    --prm: #34d399;
+    --bwd: #fb7185;
   }
   * { box-sizing: border-box; font-family: 'Inter', system-ui, sans-serif; }
   body { margin: 0; padding: 14px; background: var(--bg); color: var(--text); }
@@ -28,9 +28,9 @@
     background: var(--card); color: var(--text); font-weight: 700; font-size: 12px;
     cursor: pointer; transition: all 0.15s;
   }
-  button:hover { border-color: var(--purple); background: rgba(168, 85, 247, 0.18); }
-  button.primary { background: linear-gradient(135deg, #6b21a8, #9333ea); border-color: #c084fc; }
-  button.step-btn { background: rgba(16, 185, 129, 0.18); border-color: var(--prm); color: #6ee7b7; }
+  button:hover { border-color: rgba(168, 85, 247, 0.5); background: rgba(255, 255, 255, 0.04); }
+  button.primary { background: #9333ea; border-color: #a855f7; }
+  button.step-btn { background: rgba(52, 211, 153, 0.12); border-color: rgba(52, 211, 153, 0.45); color: #6ee7b7; }
   .stage {
     background: var(--card); border: 1px solid var(--border); border-radius: 12px;
     padding: 12px; overflow-x: auto;
@@ -38,13 +38,13 @@
   svg { width: 100%; min-width: 660px; height: 220px; display: block; }
   .formula-box {
     margin-top: 12px; padding: 12px 14px; border-radius: 10px;
-    background: rgba(168, 85, 247, 0.1); border: 1px solid var(--border);
-    border-left: 4px solid var(--purple); font-size: 13px; line-height: 1.55;
+    background: var(--card); border: 1px solid var(--border);
+    border-left: 3px solid var(--purple); font-size: 13px; line-height: 1.55;
   }
   .formula-code {
     font-family: 'JetBrains Mono', monospace; font-size: 12.5px;
     margin-top: 6px; padding: 8px 10px; border-radius: 8px;
-    background: #08060f; overflow-x: auto;
+    background: #050507; border: 1px solid rgba(255,255,255,0.06); overflow-x: auto;
   }
   .c-fwd { color: var(--fwd); font-weight: 700; }
   .c-prm { color: var(--prm); font-weight: 700; }
@@ -55,7 +55,7 @@
     color: var(--muted); align-items: center;
   }
   .pill {
-    padding: 4px 9px; border-radius: 999px; background: #0e0b19;
+    padding: 4px 9px; border-radius: 999px; background: #111114;
     border: 1px solid rgba(255,255,255,0.1); font-family: monospace;
   }
 </style>
@@ -172,8 +172,8 @@ function render() {
   });
 
   nodes.forEach(n => {
-    const stroke = n.active ? n.color : '#332b4a';
-    const fill = n.active ? '#1a152c' : '#100d1a';
+    const stroke = n.active ? n.color : '#27272a';
+    const fill = n.active ? '#18181b' : '#0c0c0f';
     html += `
       <circle cx="${n.cx}" cy="${n.cy}" r="31" fill="${fill}" stroke="${stroke}" stroke-width="${n.active ? 2.8 : 1.5}"/>
       <text x="${n.cx}" y="${n.cy - 6}" text-anchor="middle" fill="#f3f0ff" font-size="12" font-weight="800">${n.title}</text>

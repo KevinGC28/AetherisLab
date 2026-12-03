@@ -6,16 +6,16 @@
 <title>El Muro de XOR (1969 vs 1986) — Aetheris</title>
 <style>
   :root {
-    --bg: #0b0914;
-    --card: #131020;
-    --border: rgba(168, 85, 247, 0.3);
-    --text: #f3f0ff;
-    --muted: #a69ec2;
-    --purple: #a855f7;
+    --bg: #09090b;
+    --card: #111114;
+    --border: rgba(255, 255, 255, 0.1);
+    --text: #f4f4f5;
+    --muted: #a1a1aa;
+    --purple: #9333ea;
     --purple-dark: #6b21a8;
-    --cyan: #0ea5e9;
-    --rose: #f43f5e;
-    --green: #10b981;
+    --cyan: #38bdf8;
+    --rose: #fb7185;
+    --green: #34d399;
   }
   * { box-sizing: border-box; font-family: 'Inter', system-ui, -apple-system, sans-serif; }
   body {
@@ -31,7 +31,7 @@
   }
   canvas {
     width: 100%; max-width: 400px; height: auto; aspect-ratio: 1 / 1;
-    border-radius: 8px; background: #07050c;
+    border-radius: 8px; background: #050507;
   }
   .controls {
     background: var(--card); border: 1px solid var(--border); border-radius: 12px;
@@ -44,14 +44,14 @@
     cursor: pointer; transition: all 0.15s;
   }
   .tab-btn.active {
-    background: linear-gradient(135deg, #6b21a8, #9333ea); color: #fff; border-color: #c084fc;
+    background: #9333ea; color: #fff; border-color: #a855f7;
   }
   .slider-group { display: flex; flex-direction: column; gap: 4px; font-size: 12px; }
   .slider-row { display: flex; justify-content: space-between; color: var(--muted); }
   .slider-row strong { color: var(--green); font-family: monospace; }
   input[type="range"] { width: 100%; accent-color: var(--purple); cursor: pointer; }
   .metric {
-    padding: 10px; border-radius: 10px; background: rgba(168, 85, 247, 0.1);
+    padding: 10px; border-radius: 10px; background: #09090b;
     border: 1px solid var(--border); text-align: center;
   }
   .metric-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }

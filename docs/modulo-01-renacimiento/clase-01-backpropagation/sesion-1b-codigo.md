@@ -21,12 +21,12 @@ Implementaremos desde cero en `src/modulo_01_backprop/minigrad.py`:
 4. **Automatización (`.backward()`):** Acumulación de gradientes (`+=`) en nodos ramificados y ordenamiento topológico inverso.
 
 ### 3. Geometría de Capas y Descomposición SVD
-Toda capa $h = \sigma(\prm{W}\fwd{x} + \prm{b})$ ejecuta **5 movimientos geométricos** vía $\prm{W} = U \Sigma V^T$:
+Toda capa $h = \sigma(\textcolor{mediumseagreen}{W}\textcolor{dodgerblue}{x} + \textcolor{mediumseagreen}{b})$ ejecuta **5 movimientos geométricos** vía $\textcolor{mediumseagreen}{W} = U \Sigma V^T$:
 
 1. **$V^T$:** Rotación o reflexión en el espacio de entrada.
 2. **$\Sigma$:** Escalamiento y proyección/expansión dimensional.
 3. **$U$:** Rotación final en el nuevo espacio.
-4. **$+ \prm{b}$:** Traslación rígida.
+4. **$+ \textcolor{mediumseagreen}{b}$:** Traslación rígida.
 5. **$\sigma(\cdot)$:** Deformación no lineal (plegado del espacio).
 
 ### 4. Experimento Visual de Cierre
