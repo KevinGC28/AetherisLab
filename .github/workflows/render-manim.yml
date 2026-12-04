@@ -1,0 +1,63 @@
+name: Render Manim Animations
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+      - master
+    paths:
+      - "src/**/animaciones/*.py"
+
+permissions:
+  contents: write
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    container:
+      image: manimcommunity/manim:stable
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Render Ciclo, Paso 1 & Paso 2 (Sesión 1A)
+        run: |
+          mkdir -p docs/modulo-01-renacimiento/clase-01-backpropagation/assets/videos
+
+          manim -qm --format=mp4 \
+            -o ciclo_aprendizaje.mp4 \
+            src/modulo_01_backprop/animaciones/ciclo_aprendizaje.py \
+            CicloAprendizaje
+
+          manim -qm --format=mp4 \
+            -o paso1_inicializacion.mp4 \
+            src/modulo_01_backprop/animaciones/paso1_inicializacion.py \
+            Paso1Inicializacion
+
+          manim -qm --format=mp4 \
+            -o paso2_forward_pass.mp4 \
+            src/modulo_01_backprop/animaciones/paso2_forward_pass.py \
+            Paso2ForwardPass
+
+          cp media/videos/ciclo_aprendizaje/720p30/ciclo_aprendizaje.mp4 \
+             docs/modulo-01-renacimiento/clase-01-backpropagation/assets/videos/ciclo_aprendizaje.mp4
+
+          cp media/videos/paso1_inicializacion/720p30/paso1_inicializacion.mp4 \
+             docs/modulo-01-renacimiento/clase-01-backpropagation/assets/videos/paso1_inicializacion.mp4
+
+          cp media/videos/paso2_forward_pass/720p30/paso2_forward_pass.mp4 \
+             docs/modulo-01-renacimiento/clase-01-backpropagation/assets/videos/paso2_forward_pass.mp4
+
+      - name: Commit rendered MP4 animations
+        run: |
+          git config --global --add safe.directory /github/workspace
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/modulo-01-renacimiento/clase-01-backpropagation/assets/videos/*.mp4
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(manim): render Paso 1 and Paso 2 animations for Sesion 1A"
+            git push
+          else
+            echo "No video changes to commit."
+          fi

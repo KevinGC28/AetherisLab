@@ -94,42 +94,57 @@ En 1989, **George Cybenko** (ver [Referencias](referencias.md)) demostró con an
 
 Entrenar una red neuronal no es un truco misterioso: es un **ciclo repetitivo de 5 pasos** muy concreto. Hagamos el recorrido completo primero en una red sencilla de **3 capas con 1 neurona por capa** ($1 \to 1 \to 1$), y luego miremos cómo se generaliza directamente a matrices de $N$ neuronas.
 
-```mermaid
-flowchart LR
-    P1["1. Inicialización<br/>de Pesos"] --> P2["2. Forward<br/>Pass"]
-    P2 --> P3["3. Cálculo<br/>de Loss"]
-    P3 --> P4["4. Backward Pass<br/>(Chain Rule)"]
-    P4 --> P5["5. Actualizar Pesos<br/>y Medir Nueva Loss"]
-    P5 -->|"Repetir ciclo"| P2
-```
+<div class="figure-card">
+  <video autoplay loop muted playsinline style="width:100%; border-radius:8px; background:#09090b; display:block;">
+    <source src="../assets/videos/ciclo_aprendizaje.mp4" type="video/mp4">
+    Su navegador no soporta la reproducción de video HTML5.
+  </video>
+  <div class="figure-caption">
+    <strong>Animación (Manim):</strong> Inicializamos los pesos una sola vez (Paso 1) y luego repetimos el ciclo <em>Forward → Loss → Backward → Actualizar Pesos</em> hasta reducir el error al mínimo.
+  </div>
+</div>
 
 ---
 
 ### Paso 1 — Inicialización de Pesos
 
-Antes de ver el primer dato, la red no sabe nada: debemos darle valores iniciales a sus parámetros $\textcolor{SeaGreen}{w_1, b_1, w_2, b_2, w_3, b_3}$.
+Antes de ver el primer dato, la red no sabe nada: debemos darle valores iniciales a sus parámetros $\textcolor{SeaGreen}{w_1, b_1, w_2, b_2, w_3, b_3}$. Miremos en la siguiente animación qué pasa cuando ponemos todo en cero frente a inicializar con valores aleatorios pequeños:
 
-- **¿Por qué NO ponemos todos los pesos en cero?** Si todas las neuronas de una capa empiezan con el mismo peso ($0$), todas calcularán exactamente lo mismo en el *forward*, recibirán exactamente el mismo gradiente en el *backward* y evolucionarán idénticas para siempre (*problema de simetría*).
-- **Qué hacemos en la práctica:** Inicializamos los pesos con **números aleatorios pequeños** (por ejemplo, cercanos a $0$ con distribución normal o uniforme) para romper la simetría sin saturar las funciones de activación desde el inicio.
+<div class="figure-card" markdown="1">
+  <video autoplay loop muted playsinline style="width:100%; border-radius:8px; background:#09090b; display:block;">
+    <source src="../assets/videos/paso1_inicializacion.mp4" type="video/mp4">
+    Su navegador no soporta la reproducción de video HTML5.
+  </video>
+  <div class="figure-caption" mardown="span">
+    <strong>Animación 1 (Manim):</strong> Si inicializamos todos los pesos en cero, las neuronas producen la misma activación y reciben el mismo gradiente (<em>trampa de simetría</em>). Inicializar con valores aleatorios pequeños rompe la simetría para que cada neurona aprenda un rasgo diferente.
+  </div>
+</div>
 
 ---
 
 ### Paso 2 — Forward Pass (Propagación hacia adelante)
 
-Ahora tomemos un dato de entrada $\textcolor{CornflowerBlue}{x}$ y hagámoslo viajar de izquierda a derecha a través de las 3 capas con activación sigmoide $\sigma(\cdot)$:
+Ahora tomemos un dato de entrada $\textcolor{CornflowerBlue}{x}$ y hagámoslo viajar de izquierda a derecha a través de las 3 capas con activación sigmoide $\sigma(\cdot)$. Observemos cómo se construye cada capa y cómo guardamos las activaciones intermedias en memoria:
 
-<div class="math-card" markdown="1">
-  <div class="math-card-title">Paso 2 · Forward Pass en la red 1 → 1 → 1</div>
-
-$$
-\begin{aligned}
-\text{Capa 1:} \qquad \textcolor{CornflowerBlue}{z_1} &= \textcolor{SeaGreen}{w_1}\textcolor{CornflowerBlue}{x} + \textcolor{SeaGreen}{b_1}, & \textcolor{CornflowerBlue}{a_1} &= \sigma(\textcolor{CornflowerBlue}{z_1}) \\
-\text{Capa 2:} \qquad \textcolor{CornflowerBlue}{z_2} &= \textcolor{SeaGreen}{w_2}\textcolor{CornflowerBlue}{a_1} + \textcolor{SeaGreen}{b_2}, & \textcolor{CornflowerBlue}{a_2} &= \sigma(\textcolor{CornflowerBlue}{z_2}) \\
-\text{Capa 3:} \qquad \textcolor{CornflowerBlue}{z_3} &= \textcolor{SeaGreen}{w_3}\textcolor{CornflowerBlue}{a_2} + \textcolor{SeaGreen}{b_3}, & \textcolor{CornflowerBlue}{\hat{y}} &= \sigma(\textcolor{CornflowerBlue}{z_3})
-\end{aligned}
-$$
-
+<div class="figure-card" markdown="1">
+  <video autoplay loop muted playsinline style="width:100%; border-radius:8px; background:#09090b; display:block;">
+    <source src="../assets/videos/paso2_forward_pass.mp4" type="video/mp4">
+    Su navegador no soporta la reproducción de video HTML5.
+  </video>
+  <div class="figure-caption" markdown="span">
+    <strong>Animación 2 (Manim):</strong> Propagación hacia adelante en la red $1 \to 1 \to 1$. En cada capa calculamos la pre-activación $z_l$, aplicamos la sigmoide $\sigma(z_l)$ y guardamos $(z_l, a_l)$ en memoria para reutilizarlas durante el <em>Backward Pass</em>.
+  </div>
 </div>
+
+??? note "Ver las ecuaciones del Forward Pass en texto (referencia rápida)"
+
+    $$
+    \begin{aligned}
+    \text{Capa 1:} \qquad \textcolor{CornflowerBlue}{z_1} &= \textcolor{SeaGreen}{w_1}\textcolor{CornflowerBlue}{x} + \textcolor{SeaGreen}{b_1}, & \textcolor{CornflowerBlue}{a_1} &= \sigma(\textcolor{CornflowerBlue}{z_1}) \\
+    \text{Capa 2:} \qquad \textcolor{CornflowerBlue}{z_2} &= \textcolor{SeaGreen}{w_2}\textcolor{CornflowerBlue}{a_1} + \textcolor{SeaGreen}{b_2}, & \textcolor{CornflowerBlue}{a_2} &= \sigma(\textcolor{CornflowerBlue}{z_2}) \\
+    \text{Capa 3:} \qquad \textcolor{CornflowerBlue}{z_3} &= \textcolor{SeaGreen}{w_3}\textcolor{CornflowerBlue}{a_2} + \textcolor{SeaGreen}{b_3}, & \textcolor{CornflowerBlue}{\hat{y}} &= \sigma(\textcolor{CornflowerBlue}{z_3})
+    \end{aligned}
+    $$
 
 Miremos un detalle clave que retomaremos en la [Sesión 1B](sesion-1b-codigo.md): durante este paso debemos **guardar en memoria las activaciones intermedias** ($\textcolor{CornflowerBlue}{z_1, a_1, z_2, a_2, z_3, \hat{y}}$), porque las necesitaremos para calcular derivadas cuando nos devolvamos.
 

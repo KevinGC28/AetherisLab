@@ -1,6 +1,9 @@
 # MkDocs build
 site/
 
+# Manim temp output
+media/
+
 # Python
 __pycache__/
 *.py[cod]
