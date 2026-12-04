@@ -1,6 +1,6 @@
 # Tarea de Profundización — Clase 1
 
-> **Filosofía Aetheris:** No hay calificaciones tradicionales. Esta tarea está diseñada para que pongas a prueba tu intuición matemática y compruebes con lápiz y papel por qué el Deep Learning estuvo estancado durante años antes de ReLU.
+> **Filosofía Aetheris:** No hay calificaciones tradicionales. Esta tarea está diseñada para que pongamos a prueba nuestra intuición matemática y comprobemos con lápiz y papel por qué el Deep Learning estuvo estancado durante años antes de ReLU.
 
 ---
 
@@ -14,9 +14,9 @@
 
 ## Pistas antes de abrir la solución
 
-1. Reescribe la sigmoide como $(1 + e^{-x})^{-1}$ y aplica la regla de la cadena.
-2. Para encontrar el máximo de $\sigma'(x)$, define $p = \sigma(x) \in (0, 1)$ y maximiza la parábola $f(p) = p(1 - p)$.
-3. Vuelve a la ecuación del Efecto Dominó de la [Sesión 1A](sesion-1a-teoria.md) y evalúa qué sucede cuando multiplicas $L = 5$ o $L = 10$ factores menores o iguales a $0.25$.
+1. Reescribamos la sigmoide como $(1 + e^{-x})^{-1}$ y apliquemos la regla de la cadena.
+2. Para encontrar el máximo de $\sigma'(x)$, definamos $p = \sigma(x) \in (0, 1)$ y maximicemos la parábola $f(p) = p(1 - p)$.
+3. Volvamos al **Paso 4 (Backward Pass)** de la [Sesión 1A](sesion-1a-teoria.md) y evaluemos qué sucede cuando multiplicamos $L = 5$ o $L = 10$ factores menores o iguales a $0.25$. Si usted quiere repasar las derivadas de Sigmoide y ReLU, revise el [Apéndice C · Funciones de Activación](apendices/funciones-de-activacion.md).
 
 ---
 

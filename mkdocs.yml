@@ -98,6 +98,11 @@ nav:
       - Clase 1 · Backpropagation:
           - modulo-01-renacimiento/clase-01-backpropagation/index.md
           - Sesión 1A · Teoría y Matemática: modulo-01-renacimiento/clase-01-backpropagation/sesion-1a-teoria.md
+          - Apéndices (Sesión 1A):
+              - "A · GD, SGD y Mini-Batch": modulo-01-renacimiento/clase-01-backpropagation/apendices/optimizacion-gd-sgd.md
+              - "B · Origen de la Loss": modulo-01-renacimiento/clase-01-backpropagation/apendices/funcion-de-perdida.md
+              - "C · Activaciones al Detalle": modulo-01-renacimiento/clase-01-backpropagation/apendices/funciones-de-activacion.md
+              - "D · Cybenko Visual": modulo-01-renacimiento/clase-01-backpropagation/apendices/cybenko-visual.md
           - Sesión 1B · Código y Geometría: modulo-01-renacimiento/clase-01-backpropagation/sesion-1b-codigo.md
           - Tarea de Profundización: modulo-01-renacimiento/clase-01-backpropagation/tarea.md
           - Referencias y Lecturas: modulo-01-renacimiento/clase-01-backpropagation/referencias.md

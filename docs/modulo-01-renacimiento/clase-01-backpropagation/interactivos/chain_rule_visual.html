@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Chain Rule Visual: Sensibilidad en Cadena — Aetheris</title>
+<style>
+  :root {
+    --bg: #09090b;
+    --card: #111114;
+    --border: rgba(255, 255, 255, 0.1);
+    --text: #f4f4f5;
+    --muted: #a1a1aa;
+    --accent: #e2a8f8;
+    --purple: #9333ea;
+    --fwd: #38bdf8;
+    --prm: #34d399;
+    --bwd: #fb7185;
+  }
+  * { box-sizing: border-box; font-family: 'Inter', system-ui, sans-serif; }
+  body { margin: 0; padding: 14px; background: var(--bg); color: var(--text); }
+  .top-bar {
+    display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center;
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+    padding: 12px 14px; margin-bottom: 12px;
+  }
+  @media (max-width: 640px) { .top-bar { grid-template-columns: 1fr; } }
+  .slider-wrap { display: flex; flex-direction: column; gap: 5px; }
+  .slider-head { display: flex; justify-content: space-between; font-size: 12.5px; }
+  .slider-head strong { color: var(--prm); font-family: monospace; font-size: 13.5px; }
+  input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+  .act-toggle { display: flex; gap: 6px; }
+  button {
+    padding: 7px 11px; border-radius: 8px; border: 1px solid var(--border);
+    background: #09090b; color: var(--muted); font-size: 12px; font-weight: 700;
+    cursor: pointer; transition: all 0.15s;
+  }
+  button.active {
+    background: var(--purple); color: #fff; border-color: var(--accent);
+  }
+  .weights-row {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+    margin-bottom: 12px;
+  }
+  @media (max-width: 640px) { .weights-row { grid-template-columns: 1fr; } }
+  .w-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+    padding: 8px 11px; font-size: 11.5px;
+  }
+  .w-head { display: flex; justify-content: space-between; color: var(--muted); margin-bottom: 3px; }
+  .w-head strong { color: var(--prm); font-family: monospace; }
+  .stage {
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+    padding: 12px; overflow-x: auto;
+  }
+  canvas { width: 100%; min-width: 620px; height: 235px; display: block; }
+  .summary {
+    margin-top: 12px; padding: 11px 14px; border-radius: 10px;
+    background: var(--card); border: 1px solid var(--border);
+    border-left: 3px solid var(--accent); font-size: 12.5px; line-height: 1.55;
+  }
+  .mono { font-family: 'JetBrains Mono', monospace; font-size: 12px; }
+  .c-fwd { color: var(--fwd); font-weight: 700; }
+  .c-prm { color: var(--prm); font-weight: 700; }
+  .c-bwd { color: var(--bwd); font-weight: 700; }
+  .c-acc { color: var(--accent); font-weight: 700; }
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <div class="slider-wrap">
+    <div class="slider-head">
+      <span>Empujemos el peso <strong>w₁</strong> un pequeño cambio <strong>Δw₁</strong>:</span>
+      <strong id="v_dw">Δw₁ = +0.25</strong>
+    </div>
+    <input type="range" id="dw" min="-0.8" max="0.8" step="0.02" value="0.25" oninput="draw()" />
+  </div>
+  <div class="act-toggle">
+    <button id="btnSig" class="active" onclick="setAct('sigmoid')">Activación: Sigmoide</button>
+    <button id="btnRelu" onclick="setAct('relu')">Activación: ReLU</button>
+  </div>
+</div>
+
+<div class="weights-row">
+  <div class="w-card">
+    <div class="w-head"><span>Peso w₁ (base)</span><strong id="v_w1">0.80</strong></div>
+    <input type="range" id="w1" min="-2" max="2" step="0.1" value="0.8" oninput="draw()" />
+  </div>
+  <div class="w-card">
+    <div class="w-head"><span>Peso w₂ (prueba invertir signo)</span><strong id="v_w2">-1.20</strong></div>
+    <input type="range" id="w2" min="-2" max="2" step="0.1" value="-1.2" oninput="draw()" />
+  </div>
+  <div class="w-card">
+    <div class="w-head"><span>Peso w₃</span><strong id="v_w3">1.40</strong></div>
+    <input type="range" id="w3" min="-2" max="2" step="0.1" value="1.4" oninput="draw()" />
+  </div>
+</div>
+
+<div class="stage">
+  <canvas id="cv" width="760" height="235"></canvas>
+</div>
+
+<div class="summary" id="summary"></div>
+
+<script>
+const cv = document.getElementById('cv');
+const ctx = cv.getContext('2d');
+let actType = 'sigmoid';
+
+function act(z) {
+  return actType === 'sigmoid' ? 1 / (1 + Math.exp(-z)) : Math.max(0, z);
+}
+function dact(z) {
+  if (actType === 'sigmoid') {
+    const s = 1 / (1 + Math.exp(-z));
+    return s * (1 - s);
+  }
+  return z > 0 ? 1 : 0;
+}
+
+function setAct(type) {
+  actType = type;
+  document.getElementById('btnSig').classList.toggle('active', type === 'sigmoid');
+  document.getElementById('btnRelu').classList.toggle('active', type === 'relu');
+  draw();
+}
+
+function forward(x, w1, w2, w3, y) {
+  const z1 = w1 * x + 0.15;
+  const a1 = act(z1);
+  const z2 = w2 * a1 + 0.65;
+  const a2 = act(z2);
+  const z3 = w3 * a2 - 0.1;
+  const yhat = act(z3);
+  const L = 0.5 * Math.pow(yhat - y, 2);
+  return { z1, a1, z2, a2, z3, yhat, L };
+}
+
+function drawArrow(x, baseY, dy, color, label, valText) {
+  const maxPx = 76;
+  const clamped = Math.max(-maxPx, Math.min(maxPx, dy));
+  const tipY = baseY - clamped;
+
+  // Línea base
+  ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(x - 28, baseY);
+  ctx.lineTo(x + 28, baseY);
+  ctx.stroke();
+
+  // Barra/vector de perturbación
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 5;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(x, baseY);
+  ctx.lineTo(x, tipY);
+  ctx.stroke();
+
+  // Punta de flecha si hay desplazamiento visible
+  if (Math.abs(clamped) > 4) {
+    const dir = clamped > 0 ? -1 : 1;
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(x, tipY + dir * 4);
+    ctx.lineTo(x - 6, tipY - dir * 6);
+    ctx.lineTo(x + 6, tipY - dir * 6);
+    ctx.closePath();
+    ctx.fill();
+  } else {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.arc(x, baseY, 4, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Etiquetas
+  ctx.fillStyle = '#f4f4f5';
+  ctx.font = 'bold 12px Inter, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(label, x, 24);
+
+  ctx.fillStyle = color;
+  ctx.font = 'bold 11.5px monospace';
+  ctx.fillText(valText, x, 222);
+}
+
+function drawGear(x1, x2, y, multText) {
+  const mx = (x1 + x2) / 2;
+  ctx.strokeStyle = 'rgba(226, 168, 248, 0.35)';
+  ctx.lineWidth = 1.5;
+  ctx.setLineDash([4, 3]);
+  ctx.beginPath();
+  ctx.moveTo(x1 + 32, y);
+  ctx.lineTo(x2 - 32, y);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Pastilla multiplicadora
+  ctx.fillStyle = '#18181b';
+  ctx.strokeStyle = 'rgba(226, 168, 248, 0.45)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.roundRect(mx - 38, y - 13, 76, 26, 6);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.fillStyle = '#e2a8f8';
+  ctx.font = 'bold 10.5px monospace';
+  ctx.textAlign = 'center';
+  ctx.fillText(multText, mx, y + 4);
+}
+
+function draw() {
+  const dw = parseFloat(document.getElementById('dw').value);
+  const w1 = parseFloat(document.getElementById('w1').value);
+  const w2 = parseFloat(document.getElementById('w2').value);
+  const w3 = parseFloat(document.getElementById('w3').value);
+  const x = 1.0, y = 0.9;
+
+  document.getElementById('v_dw').textContent = `Δw₁ = ${dw >= 0 ? '+' : ''}${dw.toFixed(2)}`;
+  document.getElementById('v_w1').textContent = w1.toFixed(2);
+  document.getElementById('v_w2').textContent = w2.toFixed(2);
+  document.getElementById('v_w3').textContent = w3.toFixed(2);
+
+  const base = forward(x, w1, w2, w3, y);
+  const pert = forward(x, w1 + dw, w2, w3, y);
+
+  const da1 = pert.a1 - base.a1;
+  const da2 = pert.a2 - base.a2;
+  const dyhat = pert.yhat - base.yhat;
+  const dL = pert.L - base.L;
+
+  // Derivadas locales (engranajes de la Regla de la Cadena)
+  const g1 = dact(base.z1) * x;                   // ∂a1/∂w1
+  const g2 = dact(base.z2) * w2;                  // ∂a2/∂a1
+  const g3 = dact(base.z3) * w3;                  // ∂yhat/∂a2
+  const g4 = (base.yhat - y);                     // ∂L/∂yhat
+  const chainGrad = g1 * g2 * g3 * g4;
+
+  ctx.clearRect(0, 0, cv.width, cv.height);
+
+  const baseY = 122;
+  const xs = [75, 225, 385, 545, 690];
+  const scale = 95;
+
+  drawGear(xs[0], xs[1], baseY, `× ${g1.toFixed(2)}`);
+  drawGear(xs[1], xs[2], baseY, `× ${g2.toFixed(2)}`);
+  drawGear(xs[2], xs[3], baseY, `× ${g3.toFixed(2)}`);
+  drawGear(xs[3], xs[4], baseY, `× ${g4.toFixed(2)}`);
+
+  const fmt = v => `${v >= 0 ? '+' : ''}${v.toFixed(3)}`;
+  drawArrow(xs[0], baseY, dw * scale,    '#34d399', 'Empuje Δw₁',     fmt(dw));
+  drawArrow(xs[1], baseY, da1 * scale,   '#38bdf8', 'Efecto Δa₁',     fmt(da1));
+  drawArrow(xs[2], baseY, da2 * scale,   '#38bdf8', 'Efecto Δa₂',     fmt(da2));
+  drawArrow(xs[3], baseY, dyhat * scale, '#e2a8f8', 'Efecto Δŷ',      fmt(dyhat));
+  drawArrow(xs[4], baseY, dL * scale,    '#fb7185', 'Cambio ΔL',      fmt(dL));
+
+  // Subtítulo de la dirección
+  ctx.fillStyle = '#71717a';
+  ctx.font = '10.5px Inter, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('↑ sube / ↓ baja', xs[0], 40);
+  ctx.fillText('σ\'(z₁)·x', (xs[0] + xs[1]) / 2, baseY - 20);
+  ctx.fillText('σ\'(z₂)·w₂', (xs[1] + xs[2]) / 2, baseY - 20);
+  ctx.fillText('σ\'(z₃)·w₃', (xs[2] + xs[3]) / 2, baseY - 20);
+  ctx.fillText('(ŷ − y)', (xs[3] + xs[4]) / 2, baseY - 20);
+
+  const approxDL = chainGrad * dw;
+  document.getElementById('summary').innerHTML = `
+    <strong>Miremos el efecto cadena en vivo:</strong> al mover <span class="c-prm">w₁</span> en <span class="mono c-prm">${fmt(dw)}</span>, cada capa actúa como un <em>engranaje multiplicador</em>.
+    Note que si <span class="c-prm">w₂ &lt; 0</span>, la flecha <span class="c-fwd">Δa₂</span> <strong>se invierte de dirección</strong>.
+    <br/>
+    <span class="mono">
+      <span class="c-bwd">∂L/∂w₁</span> = (${g1.toFixed(2)}) · (${g2.toFixed(2)}) · (${g3.toFixed(2)}) · (${g4.toFixed(2)}) = <strong class="c-bwd">${chainGrad.toFixed(4)}</strong>
+      &nbsp;|&nbsp; Predicción lineal (∂L/∂w₁)·Δw₁ = <strong class="c-acc">${fmt(approxDL)}</strong> vs. ΔL real = <strong class="c-bwd">${fmt(dL)}</strong>
+    </span>
+  `;
+}
+
+draw();
+</script>
+</body>
+</html>

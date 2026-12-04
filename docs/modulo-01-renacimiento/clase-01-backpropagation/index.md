@@ -5,9 +5,9 @@
 
 ---
 
-## ¿Qué vas a dominar en esta clase?
+## ¿Qué vamos a dominar en esta clase?
 
-Al finalizar la Clase 1 podrás:
+Al finalizar la Clase 1, usted podrá:
 
 1. **Explicar el arco histórico real (1969 → 1986 → 1989)** que conecta el fracaso lineal del Perceptrón con *Backpropagation* y el Teorema de Aproximación Universal de Cybenko.
 2. **Derivar y ejecutar Backpropagation a mano**, primero en una red escalar de 3 capas (1 neurona por capa) y luego en su forma matricial general para $N$ neuronas.
@@ -33,7 +33,7 @@ Al finalizar la Clase 1 podrás:
 
     ---
 
-    PyTorch Autograd + CUDA, los 4 retos para construir tu propio motor de diferenciación automática y visualización geométrica $2\text{D} \to 3\text{D} \to 1\text{D}$.
+    PyTorch Autograd + CUDA, los 4 retos para construir nuestro propio motor de diferenciación automática y visualización geométrica $2\text{D} \to 3\text{D} \to 1\text{D}$.
 
     [:octicons-arrow-right-24: Ver plan de la Sesión 1B](sesion-1b-codigo.md)
 
@@ -59,7 +59,7 @@ Al finalizar la Clase 1 podrás:
 
 ## Código de Colores Pedagógico
 
-En todas las ecuaciones y simuladores de esta clase mantendremos una paleta visual constante para que identifiques de un vistazo qué papel juega cada símbolo:
+En todas las ecuaciones y simuladores de esta clase mantendremos una paleta visual constante para que usted identifique de un vistazo qué papel juega cada símbolo:
 
 <div class="color-legend" markdown="1">
   <span class="legend-pill" markdown="span"><span class="legend-dot dot-fwd"></span> Azul: Flujo Forward ($x, z, a, \hat{y}$)</span>
