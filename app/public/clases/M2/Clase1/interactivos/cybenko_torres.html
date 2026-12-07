@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Constructor de Torres de Cybenko (1989) — Aetheris</title>
+<style>
+  :root {
+    --bg: #09090b; --card: #111114; --border: rgba(255,255,255,0.1);
+    --text: #f4f4f5; --muted: #a1a1aa; --purple: #9333ea; --cyan: #38bdf8; --green: #34d399;
+  }
+  * { box-sizing: border-box; font-family: 'Inter', system-ui, sans-serif; }
+  body { margin: 0; padding: 14px; background: var(--bg); color: var(--text); }
+  .wrap { display: grid; grid-template-columns: 1fr 250px; gap: 14px; align-items: start; }
+  @media (max-width: 680px) { .wrap { grid-template-columns: 1fr; } }
+  .box {
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px;
+  }
+  canvas { width: 100%; height: auto; border-radius: 8px; display: block; background: #07050d; }
+  .ctrl { display: flex; flex-direction: column; gap: 11px; }
+  .slider-row { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); }
+  .slider-row strong { color: #c084fc; font-family: monospace; }
+  input[type="range"] { width: 100%; accent-color: var(--purple); cursor: pointer; }
+  select {
+    width: 100%; padding: 7px 9px; border-radius: 8px; border: 1px solid var(--border);
+    background: #09090b; color: var(--text); font-size: 12.5px;
+  }
+  .metric {
+    padding: 9px; border-radius: 10px; background: #09090b;
+    border: 1px solid var(--border); text-align: center;
+  }
+  .metric-lbl { font-size: 11px; color: var(--muted); text-transform: uppercase; }
+  .metric-v { font-size: 20px; font-weight: 800; color: var(--green); font-family: monospace; }
+  .legend { display: flex; gap: 14px; font-size: 11.5px; color: var(--muted); margin-top: 8px; flex-wrap: wrap; }
+  .sw { display: inline-block; width: 14px; height: 3px; vertical-align: middle; margin-right: 5px; border-radius: 2px; }
+  .note {
+    font-size: 12px; line-height: 1.45; color: var(--muted);
+    background: #09090b; padding: 9px 10px; border-radius: 8px;
+    border: 1px solid var(--border); border-left: 3px solid var(--purple);
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="box">
+    <canvas id="cv" width="460" height="300"></canvas>
+    <div class="legend">
+      <span><span class="sw" style="background:#ffffff"></span>Función objetivo f(x)</span>
+      <span><span class="sw" style="background:#c084fc"></span>Aproximación (Suma de torres sigmoides)</span>
+      <span><span class="sw" style="background:rgba(14,165,233,0.5)"></span>Torres individuales</span>
+    </div>
+  </div>
+  <div class="box ctrl">
+    <div>
+      <div class="slider-row" style="margin-bottom:4px;"><span>Función objetivo f(x)</span></div>
+      <select id="fn" onchange="draw()">
+        <option value="sin">Onda suave: 0.5 + 0.35·sin(2πx)</option>
+        <option value="gauss">Campana + pico: exp(-18(x-0.3)²) + 0.6·exp(-30(x-0.75)²)</option>
+        <option value="poly">Polinomio cúbico no lineal</option>
+      </select>
+    </div>
+    <div>
+      <div class="slider-row"><span>Número de torres (K)</span><strong id="v_k">6</strong></div>
+      <input type="range" id="k" min="1" max="20" step="1" value="6" oninput="draw()" />
+    </div>
+    <div>
+      <div class="slider-row"><span>Pendiente sigmoide (w)</span><strong id="v_w">60</strong></div>
+      <input type="range" id="w" min="10" max="140" step="5" value="60" oninput="draw()" />
+    </div>
+    <div class="metric">
+      <div class="metric-lbl">Neuronas ocultas (2K) · Error MSE</div>
+      <div class="metric-v" id="mseVal">0.0021</div>
+    </div>
+    <div class="note">
+      <strong>Intuición de Cybenko (1989):</strong><br/>
+      Restar dos sigmoides desplazadas <code>σ(wx − b₁) − σ(wx − b₂)</code> crea una "torre". Apilar suficientes torres aproxima <em>cualquier</em> curva continua en [0, 1].
+    </div>
+  </div>
+</div>
+
+<script>
+const cv = document.getElementById('cv');
+const ctx = cv.getContext('2d');
+
+function sig(z) { return 1 / (1 + Math.exp(-z)); }
+
+function target(x, kind) {
+  if (kind === 'sin') return 0.5 + 0.36 * Math.sin(2 * Math.PI * x);
+  if (kind === 'gauss') return 0.1 + 0.8 * Math.exp(-18 * Math.pow(x - 0.32, 2)) + 0.55 * Math.exp(-35 * Math.pow(x - 0.76, 2));
+  return 0.15 + 3.2 * Math.pow(x - 0.45, 3) + 0.7 * x;
+}
+
+function draw() {
+  const K = parseInt(document.getElementById('k').value, 10);
+  const w = parseFloat(document.getElementById('w').value);
+  const kind = document.getElementById('fn').value;
+  document.getElementById('v_k').textContent = `${K} (${2*K} neuronas)`;
+  document.getElementById('v_w').textContent = w;
+
+  const W = cv.width, H = cv.height;
+  const pad = 34;
+  ctx.clearRect(0, 0, W, H);
+
+  // Grilla sutil
+  ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+  ctx.lineWidth = 1;
+  for (let i = 0; i <= 4; i++) {
+    const y = pad + (i / 4) * (H - 2 * pad);
+    ctx.beginPath(); ctx.moveTo(pad, y); ctx.lineTo(W - pad, y); ctx.stroke();
+  }
+
+  const toX = x => pad + x * (W - 2 * pad);
+  const toY = y => H - pad - Math.max(-0.1, Math.min(1.15, y)) * (H - 2 * pad);
+
+  // Calcular torres: cada torre i cubre [i/K, (i+1)/K] con altura target(centro)
+  const towers = [];
+  for (let i = 0; i < K; i++) {
+    const a = i / K, b = (i + 1) / K;
+    const mid = (a + b) / 2;
+    towers.push({ a, b, h: target(mid, kind) });
+  }
+
+  // Dibujar torres individuales tenues
+  towers.forEach(t => {
+    ctx.strokeStyle = 'rgba(14, 165, 233, 0.38)';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    for (let i = 0; i <= 200; i++) {
+      const x = i / 200;
+      const val = t.h * (sig(w * (x - t.a)) - sig(w * (x - t.b)));
+      const px = toX(x), py = toY(val);
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+  });
+
+  // Dibujar función objetivo (blanca punteada)
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineWidth = 2;
+  ctx.setLineDash([6, 4]);
+  ctx.beginPath();
+  for (let i = 0; i <= 250; i++) {
+    const x = i / 250;
+    const px = toX(x), py = toY(target(x, kind));
+    if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+  }
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Dibujar aproximación neuronal (morado brillante) y calcular MSE
+  let mse = 0;
+  const N = 250;
+  ctx.strokeStyle = '#c084fc';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  for (let i = 0; i <= N; i++) {
+    const x = i / N;
+    let approx = 0;
+    for (const t of towers) {
+      approx += t.h * (sig(w * (x - t.a)) - sig(w * (x - t.b)));
+    }
+    const err = approx - target(x, kind);
+    mse += err * err;
+    const px = toX(x), py = toY(approx);
+    if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+  }
+  ctx.stroke();
+  mse /= (N + 1);
+  document.getElementById('mseVal').textContent = mse.toFixed(5);
+
+  // Etiquetas de ejes
+  ctx.fillStyle = '#a69ec2';
+  ctx.font = '11px monospace';
+  ctx.fillText('x = 0', pad - 6, H - 12);
+  ctx.fillText('x = 1', W - pad - 24, H - 12);
+  ctx.fillText('1.0', 6, toY(1.0) + 4);
+  ctx.fillText('0.0', 6, toY(0.0) + 4);
+}
+
+draw();
+</script>
+</body>
+</html>

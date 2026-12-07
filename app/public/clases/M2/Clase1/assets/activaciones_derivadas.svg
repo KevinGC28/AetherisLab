@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 370" role="img" aria-label="Comparación de funciones de activación Sigmoide, Tanh y ReLU junto con sus derivadas">
+  <defs>
+    <style>
+      .bg { fill: #09090b; }
+      .panel { fill: #111114; stroke: rgba(255,255,255,0.1); stroke-width: 1.2; }
+      .grid { stroke: rgba(255,255,255,0.07); stroke-width: 1; }
+      .axis { stroke: rgba(255,255,255,0.3); stroke-width: 1.4; }
+      .title { fill: #f4f4f5; font-family: Inter, system-ui, sans-serif; font-size: 15px; font-weight: 700; }
+      .lbl { fill: #a1a1aa; font-family: monospace; font-size: 11px; }
+      .sig { fill: none; stroke: #c084fc; stroke-width: 3; }
+      .tanh { fill: none; stroke: #0ea5e9; stroke-width: 2.6; }
+      .relu { fill: none; stroke: #10b981; stroke-width: 2.8; }
+      .warn { stroke: #f43f5e; stroke-width: 1.8; stroke-dasharray: 6,4; }
+      .warn-txt { fill: #fb7185; font-family: Inter, system-ui, sans-serif; font-size: 11.5px; font-weight: 700; }
+    </style>
+  </defs>
+
+  <rect width="880" height="370" rx="14" class="bg"/>
+
+  <!-- Panel Izquierdo: Funciones de Activación -->
+  <rect x="20" y="20" width="405" height="295" rx="10" class="panel"/>
+  <text x="222" y="46" text-anchor="middle" class="title">Funciones de Activación f(z)</text>
+
+  <!-- Grilla izquierda (x in [-4, 4] -> [60, 390], y in [-1.2, 2.2] -> [290, 70]) -->
+  <line x1="60" y1="212" x2="390" y2="212" class="axis"/> <!-- y = 0 -->
+  <line x1="225" y1="70" x2="225" y2="290" class="axis"/> <!-- x = 0 -->
+  <line x1="60" y1="147" x2="390" y2="147" class="grid"/> <!-- y = 1 -->
+  <line x1="60" y1="277" x2="390" y2="277" class="grid"/> <!-- y = -1 -->
+  <text x="42" y="151" class="lbl">1</text>
+  <text x="42" y="216" class="lbl">0</text>
+  <text x="36" y="281" class="lbl">-1</text>
+  <text x="60" y="306" class="lbl">-4</text>
+  <text x="221" y="306" class="lbl">0</text>
+  <text x="380" y="306" class="lbl">+4</text>
+
+  <!-- ReLU(z) -->
+  <polyline points="60,212 225,212 310,147 390,86" class="relu"/>
+  <!-- Tanh(z) -->
+  <path d="M 60,277 C 130,276 175,270 225,212 C 275,154 320,148 390,147" class="tanh"/>
+  <!-- Sigmoid(z) -->
+  <path d="M 60,211 C 140,210 185,204 225,180 C 265,156 310,149 390,148" class="sig"/>
+
+  <!-- Panel Derecho: Derivadas f'(z) -->
+  <rect x="455" y="20" width="405" height="295" rx="10" class="panel"/>
+  <text x="657" y="46" text-anchor="middle" class="title">Derivadas f'(z) — Flujo del Gradiente</text>
+
+  <!-- Grilla derecha (x in [-4, 4] -> [495, 825], y in [0, 1.15] -> [275, 80]) -->
+  <line x1="495" y1="275" x2="825" y2="275" class="axis"/> <!-- y = 0 -->
+  <line x1="660" y1="75" x2="660" y2="290" class="axis"/> <!-- x = 0 -->
+  <line x1="495" y1="105" x2="825" y2="105" class="grid"/> <!-- y = 1.0 -->
+  <text x="470" y="109" class="lbl">1.0</text>
+  <text x="470" y="279" class="lbl">0.0</text>
+  <text x="495" y="306" class="lbl">-4</text>
+  <text x="656" y="306" class="lbl">0</text>
+  <text x="815" y="306" class="lbl">+4</text>
+
+  <!-- Línea de alerta: techo 0.25 de la Sigmoide (y = 275 - 0.25*170 = 232.5) -->
+  <line x1="495" y1="232" x2="825" y2="232" class="warn"/>
+  <text x="720" y="224" class="warn-txt">Techo σ'(0) = 0.25</text>
+
+  <!-- ReLU'(z) -->
+  <polyline points="495,275 660,275" class="relu"/>
+  <polyline points="660,105 825,105" class="relu"/>
+  <circle cx="660" cy="105" r="3.5" fill="#10b981"/>
+  <!-- Tanh'(z) = 1 - tanh^2(z) -->
+  <path d="M 495,274 C 555,273 610,255 660,105 C 710,255 765,273 825,274" class="tanh"/>
+  <!-- Sigmoid'(z) = sig(1-sig), max 0.25 at x=0 -->
+  <path d="M 495,272 C 565,270 615,252 660,232 C 705,252 755,270 825,272" class="sig"/>
+
+  <!-- Leyenda inferior -->
+  <g transform="translate(215, 344)">
+    <line x1="0" y1="0" x2="22" y2="0" class="sig"/>
+    <text x="30" y="4" class="lbl" style="fill:#f3f0ff;font-size:12px;">Sigmoide σ(z) (máx 0.25)</text>
+
+    <line x1="205" y1="0" x2="227" y2="0" class="tanh"/>
+    <text x="235" y="4" class="lbl" style="fill:#f3f0ff;font-size:12px;">Tanh(z) (máx 1.0)</text>
+
+    <line x1="370" y1="0" x2="392" y2="0" class="relu"/>
+    <text x="400" y="4" class="lbl" style="fill:#f3f0ff;font-size:12px;">ReLU(z) (1 para z &gt; 0)</text>
+  </g>
+</svg>

@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Simulador Backpropagation 1-1-1 — Aetheris</title>
+<style>
+  :root {
+    --bg: #09090b;
+    --card: #111114;
+    --border: rgba(255, 255, 255, 0.1);
+    --text: #f4f4f5;
+    --muted: #a1a1aa;
+    --purple: #9333ea;
+    --fwd: #38bdf8;
+    --prm: #34d399;
+    --bwd: #fb7185;
+  }
+  * { box-sizing: border-box; font-family: 'Inter', system-ui, sans-serif; }
+  body { margin: 0; padding: 14px; background: var(--bg); color: var(--text); }
+  .toolbar {
+    display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .btn-group { display: flex; flex-wrap: wrap; gap: 6px; }
+  button {
+    padding: 7px 12px; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--card); color: var(--text); font-weight: 700; font-size: 12px;
+    cursor: pointer; transition: all 0.15s;
+  }
+  button:hover { border-color: rgba(168, 85, 247, 0.5); background: rgba(255, 255, 255, 0.04); }
+  button.primary { background: #9333ea; border-color: #a855f7; }
+  button.step-btn { background: rgba(52, 211, 153, 0.12); border-color: rgba(52, 211, 153, 0.45); color: #6ee7b7; }
+  .stage {
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+    padding: 12px; overflow-x: auto;
+  }
+  svg { width: 100%; min-width: 660px; height: 220px; display: block; }
+  .formula-box {
+    margin-top: 12px; padding: 12px 14px; border-radius: 10px;
+    background: var(--card); border: 1px solid var(--border);
+    border-left: 3px solid var(--purple); font-size: 13px; line-height: 1.55;
+  }
+  .formula-code {
+    font-family: 'JetBrains Mono', monospace; font-size: 12.5px;
+    margin-top: 6px; padding: 8px 10px; border-radius: 8px;
+    background: #050507; border: 1px solid rgba(255,255,255,0.06); overflow-x: auto;
+  }
+  .c-fwd { color: var(--fwd); font-weight: 700; }
+  .c-prm { color: var(--prm); font-weight: 700; }
+  .c-bwd { color: var(--bwd); font-weight: 700; }
+  .c-acc { color: #c084fc; font-weight: 700; }
+  .params-bar {
+    margin-top: 10px; display: flex; flex-wrap: wrap; gap: 12px; font-size: 12px;
+    color: var(--muted); align-items: center;
+  }
+  .pill {
+    padding: 4px 9px; border-radius: 999px; background: #111114;
+    border: 1px solid rgba(255,255,255,0.1); font-family: monospace;
+  }
+</style>
+</head>
+<body>
+<div class="toolbar">
+  <div class="btn-group">
+    <button onclick="prevStep()">◀ Anterior</button>
+    <button class="primary" onclick="nextStep()">Siguiente Paso ▶</button>
+    <button class="step-btn" onclick="applyGD()">⚡ Aplicar Descenso de Gradiente (η = 0.8)</button>
+    <button onclick="resetAll()">↺ Reiniciar</button>
+  </div>
+  <div style="font-size:12px; color:#c084fc; font-weight:700;" id="stepTag">Paso 1 / 7 · Forward Capa 1</div>
+</div>
+
+<div class="stage">
+  <svg id="graph" viewBox="0 0 760 220"></svg>
+</div>
+
+<div class="formula-box" id="formulaBox"></div>
+
+<div class="params-bar" id="paramsBar"></div>
+
+<script>
+const initState = { x: 1.0, y: 1.0, w1: 0.6, b1: 0.1, w2: -0.5, b2: 0.2, w3: 0.8, b3: -0.1, lr: 0.8, epoch: 0 };
+let s = { ...initState };
+let step = 1;
+
+function sig(z) { return 1 / (1 + Math.exp(-z)); }
+function dsig(a) { return a * (1 - a); }
+
+function compute() {
+  const z1 = s.w1 * s.x + s.b1;
+  const a1 = sig(z1);
+  const z2 = s.w2 * a1 + s.b2;
+  const a2 = sig(z2);
+  const z3 = s.w3 * a2 + s.b3;
+  const yhat = sig(z3);
+  const L = 0.5 * Math.pow(yhat - s.y, 2);
+
+  // Backward (Regla de la cadena)
+  const dL_dy = yhat - s.y;
+  const delta3 = dL_dy * dsig(yhat);
+  const dL_dw3 = delta3 * a2;
+  const dL_db3 = delta3;
+
+  const delta2 = delta3 * s.w3 * dsig(a2);
+  const dL_dw2 = delta2 * a1;
+  const dL_db2 = delta2;
+
+  const delta1 = delta2 * s.w2 * dsig(a1);
+  const dL_dw1 = delta1 * s.x;
+  const dL_db1 = delta1;
+
+  return { z1, a1, z2, a2, z3, yhat, L, dL_dy, delta3, dL_dw3, dL_db3, delta2, dL_dw2, dL_db2, delta1, dL_dw1, dL_db1 };
+}
+
+function f(n) { return (n >= 0 ? ' ' : '') + n.toFixed(4); }
+
+function render() {
+  const c = compute();
+  const labels = [
+    '',
+    'Paso 1 / 7 · Forward Capa 1',
+    'Paso 2 / 7 · Forward Capa 2',
+    'Paso 3 / 7 · Forward Capa 3 y Pérdida L',
+    'Paso 4 / 7 · Backward Capa 3 (Salida)',
+    'Paso 5 / 7 · Backward Capa 2 (Reutiliza δ₃)',
+    'Paso 6 / 7 · Backward Capa 1 (Efecto Dominó)',
+    'Paso 7 / 7 · Actualización de Pesos (SGD)'
+  ];
+  document.getElementById('stepTag').textContent = labels[step];
+
+  const svg = document.getElementById('graph');
+  const nodes = [
+    { id: 'x',  cx: 65,  cy: 110, title: 'x',  val: s.x.toFixed(2),   sub: 'Entrada',      active: step >= 1, color: '#0ea5e9' },
+    { id: 'h1', cx: 215, cy: 110, title: 'a₁', val: c.a1.toFixed(3),  sub: `z₁=${c.z1.toFixed(2)}`, active: step >= 1, grad: step >= 6 ? `δ₁=${c.delta1.toFixed(4)}` : '', color: step === 6 ? '#f43f5e' : '#0ea5e9' },
+    { id: 'h2', cx: 380, cy: 110, title: 'a₂', val: c.a2.toFixed(3),  sub: `z₂=${c.z2.toFixed(2)}`, active: step >= 2, grad: step >= 5 ? `δ₂=${c.delta2.toFixed(4)}` : '', color: step === 5 ? '#f43f5e' : '#0ea5e9' },
+    { id: 'h3', cx: 545, cy: 110, title: 'ŷ',  val: c.yhat.toFixed(3),sub: `z₃=${c.z3.toFixed(2)}`, active: step >= 3, grad: step >= 4 ? `δ₃=${c.delta3.toFixed(4)}` : '', color: step === 4 ? '#f43f5e' : '#0ea5e9' },
+    { id: 'L',  cx: 690, cy: 110, title: 'L',  val: c.L.toFixed(4),   sub: `y=${s.y.toFixed(1)}`,    active: step >= 3, grad: step >= 4 ? `∂L/∂ŷ=${c.dL_dy.toFixed(3)}` : '', color: '#a855f7' }
+  ];
+
+  const edges = [
+    { x1: 98,  x2: 182, w: `w₁=${s.w1.toFixed(2)}`, g: step >= 6 ? `∂L/∂w₁=${c.dL_dw1.toFixed(4)}` : '', fwdOn: step >= 1, bwdOn: step >= 6 },
+    { x1: 248, x2: 347, w: `w₂=${s.w2.toFixed(2)}`, g: step >= 5 ? `∂L/∂w₂=${c.dL_dw2.toFixed(4)}` : '', fwdOn: step >= 2, bwdOn: step >= 5 },
+    { x1: 413, x2: 512, w: `w₃=${s.w3.toFixed(2)}`, g: step >= 4 ? `∂L/∂w₃=${c.dL_dw3.toFixed(4)}` : '', fwdOn: step >= 3, bwdOn: step >= 4 },
+    { x1: 578, x2: 657, w: '½(ŷ-y)²',               g: '',                                                fwdOn: step >= 3, bwdOn: step >= 4 }
+  ];
+
+  let html = `
+    <defs>
+      <marker id="arrFwd" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+        <path d="M 0 0 L 10 5 L 0 10 z" fill="#0ea5e9"/>
+      </marker>
+      <marker id="arrBwd" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+        <path d="M 0 0 L 10 5 L 0 10 z" fill="#f43f5e"/>
+      </marker>
+    </defs>
+  `;
+
+  edges.forEach(e => {
+    // Flecha forward (arriba)
+    html += `<line x1="${e.x1}" y1="102" x2="${e.x2}" y2="102" stroke="${e.fwdOn ? '#0ea5e9' : '#2d2642'}" stroke-width="${e.fwdOn ? 2.6 : 1.5}" marker-end="${e.fwdOn ? 'url(#arrFwd)' : ''}"/>`;
+    // Etiqueta peso
+    const mx = (e.x1 + e.x2) / 2;
+    html += `<text x="${mx}" y="88" text-anchor="middle" fill="#10b981" font-size="11.5" font-family="monospace" font-weight="700">${e.w}</text>`;
+    // Flecha backward (abajo)
+    if (e.bwdOn) {
+      html += `<line x1="${e.x2}" y1="122" x2="${e.x1}" y2="122" stroke="#f43f5e" stroke-width="2.4" stroke-dasharray="5,3" marker-end="url(#arrBwd)"/>`;
+    }
+    if (e.g) {
+      html += `<text x="${mx}" y="144" text-anchor="middle" fill="#f43f5e" font-size="10.5" font-family="monospace" font-weight="700">${e.g}</text>`;
+    }
+  });
+
+  nodes.forEach(n => {
+    const stroke = n.active ? n.color : '#27272a';
+    const fill = n.active ? '#18181b' : '#0c0c0f';
+    html += `
+      <circle cx="${n.cx}" cy="${n.cy}" r="31" fill="${fill}" stroke="${stroke}" stroke-width="${n.active ? 2.8 : 1.5}"/>
+      <text x="${n.cx}" y="${n.cy - 6}" text-anchor="middle" fill="#f3f0ff" font-size="12" font-weight="800">${n.title}</text>
+      <text x="${n.cx}" y="${n.cy + 12}" text-anchor="middle" fill="${n.active ? '#38bdf8' : '#645c80'}" font-size="11.5" font-family="monospace">${n.active ? n.val : '—'}</text>
+      <text x="${n.cx}" y="62" text-anchor="middle" fill="#a69ec2" font-size="10.5" font-family="monospace">${n.sub}</text>
+    `;
+    if (n.grad) {
+      html += `<text x="${n.cx}" y="176" text-anchor="middle" fill="#fb7185" font-size="11" font-family="monospace" font-weight="700">${n.grad}</text>`;
+    }
+  });
+
+  svg.innerHTML = html;
+
+  const box = document.getElementById('formulaBox');
+  const explanations = {
+    1: `<strong>Forward · Capa 1:</strong> La entrada <span class="c-fwd">x</span> se multiplica por el peso <span class="c-prm">w₁</span>, se suma el sesgo <span class="c-prm">b₁</span> y pasa por la sigmoide σ(·).
+        <div class="formula-code"><span class="c-fwd">z₁</span> = <span class="c-prm">${s.w1.toFixed(2)}</span>·<span class="c-fwd">${s.x.toFixed(2)}</span> + <span class="c-prm">${s.b1.toFixed(2)}</span> = ${c.z1.toFixed(4)} &nbsp;→&nbsp; <span class="c-fwd">a₁</span> = σ(z₁) = <strong>${c.a1.toFixed(4)}</strong></div>`,
+    2: `<strong>Forward · Capa 2:</strong> La activación <span class="c-fwd">a₁</span> alimenta a la segunda neurona.
+        <div class="formula-code"><span class="c-fwd">z₂</span> = <span class="c-prm">${s.w2.toFixed(2)}</span>·<span class="c-fwd">${c.a1.toFixed(4)}</span> + <span class="c-prm">${s.b2.toFixed(2)}</span> = ${c.z2.toFixed(4)} &nbsp;→&nbsp; <span class="c-fwd">a₂</span> = σ(z₂) = <strong>${c.a2.toFixed(4)}</strong></div>`,
+    3: `<strong>Forward · Capa 3 y Error:</strong> Obtenemos la predicción <span class="c-fwd">ŷ</span> y medimos qué tan lejos está del objetivo <span class="c-acc">y = ${s.y.toFixed(1)}</span>.
+        <div class="formula-code"><span class="c-fwd">ŷ</span> = σ(${c.z3.toFixed(4)}) = <strong>${c.yhat.toFixed(4)}</strong> &nbsp;|&nbsp; <span class="c-acc">L</span> = ½(ŷ − y)² = <strong>${c.L.toFixed(5)}</strong></div>`,
+    4: `<strong>Backward · Capa 3 (Inicio del Efecto Dominó):</strong> Calculamos la señal de error local <span class="c-bwd">δ₃ = ∂L/∂z₃</span> y el gradiente de <span class="c-prm">w₃</span>.
+        <div class="formula-code"><span class="c-bwd">δ₃</span> = (ŷ − y)·σ'(z₃) = (${c.dL_dy.toFixed(4)})·(${dsig(c.yhat).toFixed(4)}) = <strong>${c.delta3.toFixed(5)}</strong> &nbsp;|&nbsp; <span class="c-bwd">∂L/∂w₃</span> = δ₃·a₂ = <strong>${c.dL_dw3.toFixed(5)}</strong></div>`,
+    5: `<strong>Backward · Capa 2 (Reutilización):</strong> No recalculamos todo desde cero; <em>reutilizamos</em> <span class="c-bwd">δ₃</span> multiplicándolo por el peso <span class="c-prm">w₃</span> y la derivada local σ'(z₂).
+        <div class="formula-code"><span class="c-bwd">δ₂</span> = <span class="c-bwd">δ₃</span>·<span class="c-prm">w₃</span>·σ'(z₂) = (${c.delta3.toFixed(4)})·(${s.w3.toFixed(2)})·(${dsig(c.a2).toFixed(4)}) = <strong>${c.delta2.toFixed(5)}</strong> &nbsp;|&nbsp; <span class="c-bwd">∂L/∂w₂</span> = δ₂·a₁ = <strong>${c.dL_dw2.toFixed(5)}</strong></div>`,
+    6: `<strong>Backward · Capa 1 (Regla de la Cadena Completa):</strong> La señal de error llega hasta <span class="c-prm">w₁</span> atravesando ambas derivadas sigmoides (nota cómo su magnitud ya se redujo drásticamente).
+        <div class="formula-code"><span class="c-bwd">δ₁</span> = <span class="c-bwd">δ₂</span>·<span class="c-prm">w₂</span>·σ'(z₁) = <strong>${c.delta1.toFixed(5)}</strong> &nbsp;|&nbsp; <span class="c-bwd">∂L/∂w₁</span> = δ₁·x = <strong>${c.dL_dw1.toFixed(5)}</strong></div>`,
+    7: `<strong>Actualización (Descenso de Gradiente):</strong> Movemos cada peso en dirección <em>opuesta</em> a su gradiente: <span class="c-prm">w ← w − η·(∂L/∂w)</span>. Pulsa <strong>"Aplicar Descenso de Gradiente"</strong> varias veces y observa cómo cae <span class="c-acc">L</span>.
+        <div class="formula-code">w₁_nuevo = ${(s.w1 - s.lr * c.dL_dw1).toFixed(4)} &nbsp;|&nbsp; w₂_nuevo = ${(s.w2 - s.lr * c.dL_dw2).toFixed(4)} &nbsp;|&nbsp; w₃_nuevo = ${(s.w3 - s.lr * c.dL_dw3).toFixed(4)}</div>`
+  };
+  box.innerHTML = explanations[step];
+
+  document.getElementById('paramsBar').innerHTML = `
+    <span class="pill">Iteración: <strong style="color:#c084fc">${s.epoch}</strong></span>
+    <span class="pill">Predicción ŷ: <strong style="color:#38bdf8">${c.yhat.toFixed(4)}</strong> (objetivo y=${s.y})</span>
+    <span class="pill">Pérdida L: <strong style="color:#f43f5e">${c.L.toFixed(5)}</strong></span>
+  `;
+}
+
+function nextStep() { step = step < 7 ? step + 1 : 1; render(); }
+function prevStep() { step = step > 1 ? step - 1 : 7; render(); }
+function applyGD() {
+  const c = compute();
+  s.w1 -= s.lr * c.dL_dw1; s.b1 -= s.lr * c.dL_db1;
+  s.w2 -= s.lr * c.dL_dw2; s.b2 -= s.lr * c.dL_db2;
+  s.w3 -= s.lr * c.dL_dw3; s.b3 -= s.lr * c.dL_db3;
+  s.epoch += 1;
+  step = 7;
+  render();
+}
+function resetAll() { s = { ...initState }; step = 1; render(); }
+
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 340" role="img" aria-label="Comparación entre la red escalar 1-1-1 y la generalización matricial con N neuronas por capa">
+  <defs>
+    <style>
+      .bg { fill: #09090b; }
+      .panel { fill: #111114; stroke: rgba(255,255,255,0.1); stroke-width: 1.2; }
+      .title { fill: #f4f4f5; font-family: Inter, system-ui, sans-serif; font-size: 14.5px; font-weight: 700; }
+      .sub { fill: #a1a1aa; font-family: monospace; font-size: 11px; }
+      .fwd { fill: #38bdf8; font-family: monospace; font-size: 11.5px; font-weight: 700; }
+      .prm { fill: #34d399; font-family: monospace; font-size: 11.5px; font-weight: 700; }
+      .bwd { fill: #fb7185; font-family: monospace; font-size: 11.5px; font-weight: 700; }
+      .node { fill: #18181b; stroke: #38bdf8; stroke-width: 2; }
+      .node-p { fill: #18181b; stroke: #a855f7; stroke-width: 2.2; }
+      .edge { stroke: rgba(16,185,129,0.55); stroke-width: 1.6; }
+      .edge-f { stroke: #0ea5e9; stroke-width: 2.2; }
+    </style>
+  </defs>
+
+  <rect width="880" height="340" rx="14" class="bg"/>
+
+  <!-- Panel Izquierdo: Red Escalar 1-1-1 -->
+  <rect x="20" y="20" width="380" height="300" rx="10" class="panel"/>
+  <text x="210" y="48" text-anchor="middle" class="title">Caso Base: Red "Tubo" (1 neurona / capa)</text>
+  <text x="210" y="68" text-anchor="middle" class="sub">Escalares puros · Ideal para ver la regla de la cadena</text>
+
+  <!-- Conexiones escalares -->
+  <line x1="75" y1="155" x2="155" y2="155" class="edge-f"/>
+  <line x1="155" y1="155" x2="245" y2="155" class="edge-f"/>
+  <line x1="245" y1="155" x2="335" y2="155" class="edge-f"/>
+
+  <text x="115" y="142" text-anchor="middle" class="prm">w₁</text>
+  <text x="200" y="142" text-anchor="middle" class="prm">w₂</text>
+  <text x="290" y="142" text-anchor="middle" class="prm">w₃</text>
+
+  <!-- Nodos escalares -->
+  <circle cx="75" cy="155" r="22" class="node"/>
+  <text x="75" y="159" text-anchor="middle" class="fwd">x</text>
+
+  <circle cx="155" cy="155" r="22" class="node"/>
+  <text x="155" y="159" text-anchor="middle" class="fwd">a₁</text>
+
+  <circle cx="245" cy="155" r="22" class="node"/>
+  <text x="245" y="159" text-anchor="middle" class="fwd">a₂</text>
+
+  <circle cx="335" cy="155" r="22" class="node-p"/>
+  <text x="335" y="159" text-anchor="middle" class="fwd" style="fill:#c084fc">ŷ</text>
+
+  <!-- Fórmulas resumen escalar -->
+  <rect x="42" y="210" width="336" height="90" rx="8" fill="#09090b" stroke="rgba(255,255,255,0.09)"/>
+  <text x="58" y="234" class="fwd">Forward:  zₗ = wₗ · aₗ₋₁ + bₗ</text>
+  <text x="58" y="258" class="bwd">Error:    δₗ = δₗ₊₁ · wₗ₊₁ · σ'(zₗ)</text>
+  <text x="58" y="282" class="prm">Grad:     ∂L/∂wₗ = δₗ · aₗ₋₁</text>
+
+  <!-- Flecha central de generalización -->
+  <text x="420" y="162" text-anchor="middle" fill="#c084fc" font-size="28" font-weight="800">⇒</text>
+
+  <!-- Panel Derecho: Red Matricial N neuronas -->
+  <rect x="440" y="20" width="420" height="300" rx="10" class="panel"/>
+  <text x="650" y="48" text-anchor="middle" class="title">Generalización: Capas Densas (N neuronas)</text>
+  <text x="650" y="68" text-anchor="middle" class="sub">¡Las mismas 3 ecuaciones en forma matricial!</text>
+
+  <!-- Conexiones densas (capa 0: 2 nodos, capa 1: 3 nodos, capa 2: 3 nodos, salida: 1 nodo) -->
+  <!-- C0(495: 130,180) -> C1(585: 105,155,205) -->
+  <g class="edge">
+    <line x1="495" y1="130" x2="585" y2="105"/><line x1="495" y1="130" x2="585" y2="155"/><line x1="495" y1="130" x2="585" y2="205"/>
+    <line x1="495" y1="180" x2="585" y2="105"/><line x1="495" y1="180" x2="585" y2="155"/><line x1="495" y1="180" x2="585" y2="205"/>
+    <!-- C1 -> C2(695: 105,155,205) -->
+    <line x1="585" y1="105" x2="695" y2="105"/><line x1="585" y1="105" x2="695" y2="155"/><line x1="585" y1="105" x2="695" y2="205"/>
+    <line x1="585" y1="155" x2="695" y2="105"/><line x1="585" y1="155" x2="695" y2="155"/><line x1="585" y1="155" x2="695" y2="205"/>
+    <line x1="585" y1="205" x2="695" y2="105"/><line x1="585" y1="205" x2="695" y2="155"/><line x1="585" y1="205" x2="695" y2="205"/>
+    <!-- C2 -> C3(795: 155) -->
+    <line x1="695" y1="105" x2="795" y2="155"/><line x1="695" y1="155" x2="795" y2="155"/><line x1="695" y1="205" x2="795" y2="155"/>
+  </g>
+
+  <!-- Nodos densos -->
+  <circle cx="495" cy="130" r="12" class="node"/><circle cx="495" cy="180" r="12" class="node"/>
+  <circle cx="585" cy="105" r="12" class="node"/><circle cx="585" cy="155" r="12" class="node"/><circle cx="585" cy="205" r="12" class="node"/>
+  <circle cx="695" cy="105" r="12" class="node"/><circle cx="695" cy="155" r="12" class="node"/><circle cx="695" cy="205" r="12" class="node"/>
+  <circle cx="795" cy="155" r="15" class="node-p"/>
+
+  <!-- Etiquetas de matrices -->
+  <text x="540" y="92" text-anchor="middle" class="prm">W⁽¹⁾ (3×2)</text>
+  <text x="640" y="92" text-anchor="middle" class="prm">W⁽²⁾ (3×3)</text>
+  <text x="748" y="92" text-anchor="middle" class="prm">W⁽³⁾ (1×3)</text>
+
+  <!-- Fórmulas resumen matricial -->
+  <rect x="462" y="224" width="376" height="82" rx="8" fill="#09090b" stroke="rgba(255,255,255,0.09)"/>
+  <text x="478" y="246" class="fwd">Forward:  z⁽ˡ⁾ = W⁽ˡ⁾ a⁽ˡ⁻¹⁾ + b⁽ˡ⁾</text>
+  <text x="478" y="268" class="bwd">Error:    δ⁽ˡ⁾ = ( (W⁽ˡ⁺¹⁾)ᵀ δ⁽ˡ⁺¹⁾ ) ⊙ σ'(z⁽ˡ⁾)</text>
+  <text x="478" y="290" class="prm">Grad:     ∂L/∂W⁽ˡ⁾ = δ⁽ˡ⁾ (a⁽ˡ⁻¹⁾)ᵀ</text>
+</svg>
