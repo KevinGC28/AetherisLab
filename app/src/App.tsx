@@ -106,7 +106,11 @@ export default function PointBustTemplateDemo() {
       </section>
       {def && abierta ? (
         <React.Suspense fallback={null}>
-          <ClassViewer def={def} page={abierta.page} onNavigate={(page) => irA(def.module, def.number, page)} onClose={cerrar} />
+          {def.app ? (
+            <def.app onClose={cerrar} />
+          ) : (
+            <ClassViewer def={def} page={abierta.page} onNavigate={(page) => irA(def.module, def.number, page)} onClose={cerrar} />
+          )}
         </React.Suspense>
       ) : null}
     </>

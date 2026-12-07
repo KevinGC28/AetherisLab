@@ -3,6 +3,8 @@
    2. Copia interactivos/ y assets/ a public/clases/M<módulo>/Clase<n>/.
    3. Añade aquí una entrada con la clave "M<módulo>-C<n>" y el orden del menú (como el nav de mkdocs.yml). */
 
+import * as React from "react"
+
 export type NavItem = { label: string; page?: string; children?: NavItem[] }
 export type ClassDef = {
   module: number
@@ -13,6 +15,8 @@ export type ClassDef = {
   /** páginas: ruta relativa a la clase ("index.md", "apendices/x.md") -> Markdown */
   pages: Record<string, string>
   nav: NavItem[]
+  /** clase interactiva: si existe, se muestra en lugar del visor de Markdown */
+  app?: React.ComponentType<{ onClose: () => void }>
 }
 
 const md = import.meta.glob("/src/content/**/*.md", { query: "?raw", import: "default", eager: true }) as Record<string, string>
@@ -25,6 +29,15 @@ function pagesOf(dir: string) {
 }
 
 export const CLASSES: Record<string, ClassDef> = {
+  "M1-C1": {
+    module: 1,
+    number: 1,
+    title: "El Perceptrón",
+    assetBase: "/clases/M1/Clase1",
+    pages: {},
+    nav: [],
+    app: React.lazy(() => import("../../public/clases/M1/Clase1/perceptronAetheris/PerceptronLab")),
+  },
   "M2-C1": {
     module: 2,
     number: 1,
