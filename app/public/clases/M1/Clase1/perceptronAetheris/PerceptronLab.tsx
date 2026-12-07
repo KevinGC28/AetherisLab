@@ -1,7 +1,7 @@
 import * as React from "react"
 import "../../../../../src/classes/class-viewer.css"
 import "./perceptron-lab.css"
-import Graficas from "./Graficas"
+import Graficas, { Contribucion } from "./Graficas"
 import { N_PIXELES, canvasAVector, entrenar, escalon, puntaje, type Modelo, type Muestra } from "./perceptron"
 
 const SIZE = 280
@@ -91,6 +91,27 @@ function Rejilla({ valores, titulos, etiqueta }: { valores: number[]; titulos: s
   )
 }
 
+/* ---- Botón de tema ---- */
+const CLAVE_TEMA = "aetheris-tema"
+
+function BotonTema({ claro, onClick }: { claro: boolean; onClick: () => void }) {
+  const texto = claro ? "Cambiar a modo oscuro" : "Cambiar a modo claro"
+  return (
+    <button type="button" className="cv-close pl-tema" onClick={onClick} aria-label={texto} title={texto}>
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        {claro ? (
+          <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" />
+        ) : (
+          <>
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+          </>
+        )}
+      </svg>
+    </button>
+  )
+}
+
 /* ---- Aplicación ---- */
 export default function PerceptronLab({ onClose }: { onClose: () => void }) {
   const [datos, setDatos] = React.useState(sesion.datos)
@@ -103,6 +124,9 @@ export default function PerceptronLab({ onClose }: { onClose: () => void }) {
   const lienzo = React.useRef<LienzoHandle>(null)
   const panel = React.useRef<HTMLElement>(null)
   const [corrida, setCorrida] = React.useState(0)
+  const [claro, setClaro] = React.useState(() => localStorage.getItem(CLAVE_TEMA) === "claro")
+
+  React.useEffect(() => localStorage.setItem(CLAVE_TEMA, claro ? "claro" : "oscuro"), [claro])
 
   // tras pulsar "Entrenar", baja hasta las gráficas
   React.useEffect(() => {
@@ -154,13 +178,14 @@ export default function PerceptronLab({ onClose }: { onClose: () => void }) {
   const z = modelo ? puntaje(vector, modelo) : 0
 
   return (
-    <div className="cv-root" role="dialog" aria-modal="true" aria-label="Módulo 1 · Clase 1">
+    <div className={"cv-root pl-root" + (claro ? " pl-claro" : "")} role="dialog" aria-modal="true" aria-label="Módulo 1 · Clase 1">
       <header className="cv-top">
         <div className="cv-crumb">
           <span className="cv-crumb-mod">Módulo 1</span>
           <span className="cv-crumb-sep">/</span>
           <span>Clase 1 · El Perceptrón</span>
         </div>
+        <BotonTema claro={claro} onClick={() => setClaro((v) => !v)} />
         <button type="button" className="cv-close" onClick={onClose}>
           Cerrar <kbd>Esc</kbd>
         </button>
@@ -268,6 +293,7 @@ export default function PerceptronLab({ onClose }: { onClose: () => void }) {
                         <strong>{z.toFixed(4)}</strong>
                       </div>
                     </div>
+                    <Contribucion modelo={modelo} datos={datos} vector={vector} />
                   </>
                 )}
               </section>

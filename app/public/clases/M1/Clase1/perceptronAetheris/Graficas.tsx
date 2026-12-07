@@ -130,7 +130,7 @@ function Calor({ valores, positivo, negativo, etiqueta }: { valores: number[]; p
               style={
                 v === 0
                   ? undefined
-                  : { background: `color-mix(in srgb, ${color} ${Math.round(18 + f * 72)}%, #17171c)`, boxShadow: `0 0 ${Math.round(f * 14)}px -3px ${color}` }
+                  : { background: `color-mix(in srgb, ${color} ${Math.round(18 + f * 72)}%, var(--pl-celda))`, boxShadow: `0 0 ${Math.round(f * 14)}px -3px ${color}` }
               }
             >
               {v > 0 ? "+" : v < 0 ? "−" : ""}
@@ -251,11 +251,34 @@ function Frontera({ datos, modelo, vector }: { datos: Muestra[]; modelo: Modelo;
   )
 }
 
-/* ---- Panel completo ---- */
-export default function Graficas({ modelo, datos, vector }: { modelo: Modelo; datos: Muestra[]; vector: number[] }) {
-  const aporte = vector.map((x, i) => x * modelo.weights[i])
+/* ---- Contribución por píxel (va en la columna de predicción) ---- */
+export function Contribucion({ modelo, datos, vector }: { modelo: Modelo; datos: Muestra[]; vector: number[] }) {
+  // sin dibujo en el lienzo (se vacía al guardar) se usa la última muestra, para no mostrar todo en cero
+  const hayDibujo = vector.some((v) => v > 0)
+  const entrada = hayDibujo ? vector : (datos[datos.length - 1]?.x ?? vector)
+  const origen = hayDibujo
+    ? "Tu dibujo actual: solo se encienden los píxeles que pintaste."
+    : datos.length
+      ? "Lienzo vacío: se muestra la última muestra guardada. Dibuja arriba para analizar la tuya."
+      : "Dibuja en el lienzo para ver qué píxeles suman o restan."
+  const aporte = entrada.map((x, i) => x * modelo.weights[i])
   const favor = aporte.reduce((s, v) => s + Math.max(v, 0), 0)
   const contra = aporte.reduce((s, v) => s + Math.min(v, 0), 0)
+  return (
+    <>
+      <h2>Contribución por píxel (xᵢ · wᵢ)</h2>
+      <p className="pl-lectura">{origen}</p>
+        <Calor valores={aporte} positivo="#2fbf71" negativo="#e5545f" etiqueta="Contribución de cada píxel al puntaje" />
+        <Clave items={[["#2fbf71", "+ a favor"], ["#e5545f", "− en contra"]]} />
+        <p className="pl-lectura">
+          A favor {num(favor)} · en contra {num(contra)} · sesgo {num(modelo.bias)} → z = {num(puntaje(entrada, modelo))}
+        </p>
+    </>
+  )
+}
+
+/* ---- Panel completo ---- */
+export default function Graficas({ modelo, datos, vector }: { modelo: Modelo; datos: Muestra[]; vector: number[] }) {
   return (
     <div className="pl-graficas">
       <Historial modelo={modelo} />
@@ -263,13 +286,6 @@ export default function Graficas({ modelo, datos, vector }: { modelo: Modelo; da
       <Panel titulo="Mapa de calor de los pesos" nota={`Lo que el perceptrón aprendió · sesgo b = ${num(modelo.bias)}`}>
         <Calor valores={modelo.weights} positivo="#e5707a" negativo="#5b9bea" etiqueta="Pesos aprendidos en una matriz de 8 por 8" />
         <Clave items={[["#5b9bea", "− peso negativo"], ["#e5707a", "+ peso positivo"]]} />
-      </Panel>
-      <Panel titulo="Contribución por píxel (xᵢ · wᵢ)" nota="Solo se encienden los píxeles que pintaste.">
-        <Calor valores={aporte} positivo="#2fbf71" negativo="#e5545f" etiqueta="Contribución de cada píxel al puntaje" />
-        <Clave items={[["#2fbf71", "+ a favor"], ["#e5545f", "− en contra"]]} />
-        <p className="pl-lectura">
-          A favor {num(favor)} · en contra {num(contra)} · sesgo {num(modelo.bias)} → z = {num(puntaje(vector, modelo))}
-        </p>
       </Panel>
     </div>
   )
