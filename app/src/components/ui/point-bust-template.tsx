@@ -609,7 +609,8 @@ export default function PointBustTemplate({
         rest.r = hr
       }
       drawHeadline((1 - s.heroOut) * (loaded ? 1 : 0), hx, hy, hr, reduce ? 1 : clamp01((intro - 0.25) / 0.6))
-      hcan.style.filter = s.heroOut > 0.002 ? "blur(" + (14 * s.heroOut).toFixed(2) + "px)" : "none"
+      // --pb-luz lo define el modo claro (src/tema.css)
+      hcan.style.filter = "var(--pb-luz, blur(0px)) blur(" + (14 * s.heroOut).toFixed(2) + "px)"
 
       if (renderer && loaded) {
         renderer.setScissorTest(true)

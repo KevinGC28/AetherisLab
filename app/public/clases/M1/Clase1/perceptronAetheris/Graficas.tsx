@@ -1,5 +1,5 @@
 import * as React from "react"
-import { LADO, escalon, puntaje, type Modelo, type Muestra } from "./perceptron"
+import { LADO, puntaje, type Modelo, type Muestra } from "./perceptron"
 import { pca2, punto } from "./pca"
 
 const num = (v: number) => (v !== 0 && (Math.abs(v) >= 1000 || Math.abs(v) < 0.001) ? v.toExponential(1) : v.toFixed(3))
@@ -157,7 +157,7 @@ const Clave = ({ items }: { items: [string, string][] }) => (
 )
 
 /* ---- Proyección PCA con la frontera de decisión ---- */
-function Frontera({ datos, modelo, vector }: { datos: Muestra[]; modelo: Modelo; vector: number[] }) {
+function Frontera({ datos, modelo, vector, predicciones }: { datos: Muestra[]; modelo: Modelo; vector: number[]; predicciones: number[] }) {
   const base = React.useMemo(() => (datos.length >= 2 ? pca2(datos.map((d) => d.x)) : null), [datos])
   const titulo = "Frontera de decisión (PCA 64D → 2D)"
   if (!base) {
@@ -170,7 +170,7 @@ function Frontera({ datos, modelo, vector }: { datos: Muestra[]; modelo: Modelo;
 
   const W = 520
   const H = 340
-  const puntos = datos.map((d) => ({ p: base.proyectar(d.x), y: d.y, falla: escalon(puntaje(d.x, modelo)) !== d.y }))
+  const puntos = datos.map((d, i) => ({ p: base.proyectar(d.x), y: d.y, falla: predicciones[i] !== undefined && predicciones[i] !== d.y }))
   const actual = vector.some((v) => v > 0) ? base.proyectar(vector) : null
   const todos = [...puntos.map((q) => q.p), ...(actual ? [actual] : [])]
   // misma escala en ambos ejes para no deformar el ángulo de la recta
@@ -278,11 +278,11 @@ export function Contribucion({ modelo, datos, vector }: { modelo: Modelo; datos:
 }
 
 /* ---- Panel completo ---- */
-export default function Graficas({ modelo, datos, vector }: { modelo: Modelo; datos: Muestra[]; vector: number[] }) {
+export default function Graficas({ modelo, datos, vector, predicciones }: { modelo: Modelo; datos: Muestra[]; vector: number[]; predicciones: number[] }) {
   return (
     <div className="pl-graficas">
       <Historial modelo={modelo} />
-      <Frontera datos={datos} modelo={modelo} vector={vector} />
+      <Frontera datos={datos} modelo={modelo} vector={vector} predicciones={predicciones} />
       <Panel titulo="Mapa de calor de los pesos" nota={`Lo que el perceptrón aprendió · sesgo b = ${num(modelo.bias)}`}>
         <Calor valores={modelo.weights} positivo="#e5707a" negativo="#5b9bea" etiqueta="Pesos aprendidos en una matriz de 8 por 8" />
         <Clave items={[["#5b9bea", "− peso negativo"], ["#e5707a", "+ peso positivo"]]} />

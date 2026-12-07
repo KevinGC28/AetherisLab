@@ -1,0 +1,29 @@
+/* Botón de la pantalla de inicio */
+.tema-inicio { position: fixed; top: 1rem; right: 1rem; z-index: 900; display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.12); background: rgba(30, 30, 35, 0.82); color: #f1f0f4; cursor: pointer; backdrop-filter: blur(14px); }
+.tema-inicio:hover { color: #e2a8f8; }
+:root[data-tema="claro"] .tema-inicio { background: rgba(255, 255, 255, 0.85); border-color: rgba(0, 0, 0, 0.12); color: #18181b; }
+
+:root { --sitio-fondo: #000; }
+:root[data-tema="claro"] { --sitio-fondo: #f6f6f9; color-scheme: light; }
+:root[data-tema="claro"] body { background: var(--sitio-fondo); }
+
+/* ---- Portada (point-bust-template) ---- */
+:root[data-tema="claro"] .pb-root { --pb-ink: #f6f6f9; --pb-page: #cfced8; --pb-text: #18181b; --pb-mute: #63626c; --pb-card: rgba(255, 255, 255, 0.82); --pb-line: rgba(0, 0, 0, 0.1); }
+/* los puntos y el titular se dibujan claros sobre negro: se invierte la luz conservando el tono */
+:root[data-tema="claro"] .pb-headline { --pb-luz: invert(1) hue-rotate(180deg); }
+:root[data-tema="claro"] .pb-gl { filter: invert(1) hue-rotate(180deg); }
+:root[data-tema="claro"] :is(.pb-pill, .pb-menu, .pb-box) { background: rgba(255, 255, 255, 0.86); }
+:root[data-tema="claro"] :is(.pb-menu li a, .pb-menu-foot a, .pb-clock, .pb-status, .pb-link, .pb-link[aria-current], .pb-chip, .pb-tag, .pb-ftitle h2, .pb-card, .pb-photo figcaption, .pb-ch, .pb-compose, .pb-h2, .pb-p, .pb-tags span, .pb-keys > *, .pb-seg button.pb-on, .pb-badge, .pb-legend, .pb-big-n, .pb-fcols a, .pb-fbar a) { color: var(--pb-text); }
+:root[data-tema="claro"] :is(.pb-tag, .pb-h2, .pb-ftitle h2) span { color: var(--pb-mute); }
+:root[data-tema="claro"] .pb-p { color: #45444d; }
+:root[data-tema="claro"] :is(.pb-grid, .pb-chip, .pb-add b, .pb-tools span, .pb-key, .pb-tags span, .pb-keys > *, .pb-seg, .pb-seg button.pb-on, .pb-badge, .pb-meter, .pb-hours i.pb-idle, .pb-menu li a[aria-current]) { background-color: rgba(0, 0, 0, 0.06); }
+:root[data-tema="claro"] :is(.pb-grid, .pb-key) { color: #45444d; }
+:root[data-tema="claro"] .pb-grid[aria-expanded="true"] { background: var(--pb-lime); color: #121208; }
+:root[data-tema="claro"] .pb-caret { background: var(--pb-text); }
+:root[data-tema="claro"] :is(.pb-lime, .pb-fcols a:hover, .pb-menu li a[aria-current] small) { color: #6b6f00; }
+:root[data-tema="claro"] .pb-cue { color: #45444d; }
+:root[data-tema="claro"] .pb-cue:hover { color: #000; }
+
+/* ---- Carpetas de módulos: solo lo que queda sobre el fondo ---- */
+:root[data-tema="claro"] .modules .ffl-hint { color: #3f5359; }
+:root[data-tema="claro"] .modules .ffl-hint:hover { color: #06222b; }

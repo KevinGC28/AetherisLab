@@ -1,7 +1,9 @@
 import * as React from "react"
-import "../../../../../src/classes/class-viewer.css"
-import "./perceptron-lab.css"
+import { createPortal } from "react-dom"
 import Graficas, { Contribucion } from "./Graficas"
+import Editor from "./Editor"
+import { entrenarPython, predecirPython } from "./python"
+import { guardarCodigo, leerCodigo } from "./sesionCodigo"
 import { N_PIXELES, canvasAVector, entrenar, escalon, puntaje, type Modelo, type Muestra } from "./perceptron"
 
 const SIZE = 280
@@ -91,29 +93,8 @@ function Rejilla({ valores, titulos, etiqueta }: { valores: number[]; titulos: s
   )
 }
 
-/* ---- Botón de tema ---- */
-const CLAVE_TEMA = "aetheris-tema"
-
-function BotonTema({ claro, onClick }: { claro: boolean; onClick: () => void }) {
-  const texto = claro ? "Cambiar a modo oscuro" : "Cambiar a modo claro"
-  return (
-    <button type="button" className="cv-close pl-tema" onClick={onClick} aria-label={texto} title={texto}>
-      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        {claro ? (
-          <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" />
-        ) : (
-          <>
-            <circle cx="12" cy="12" r="4" />
-            <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
-          </>
-        )}
-      </svg>
-    </button>
-  )
-}
-
 /* ---- Aplicación ---- */
-export default function PerceptronLab({ onClose }: { onClose: () => void }) {
+export default function PerceptronLab({ onClose, barra }: { onClose: () => void; barra: HTMLElement | null }) {
   const [datos, setDatos] = React.useState(sesion.datos)
   const [modelo, setModelo] = React.useState(sesion.modelo)
   const [letra, setLetra] = React.useState(sesion.letra)
@@ -124,9 +105,6 @@ export default function PerceptronLab({ onClose }: { onClose: () => void }) {
   const lienzo = React.useRef<LienzoHandle>(null)
   const panel = React.useRef<HTMLElement>(null)
   const [corrida, setCorrida] = React.useState(0)
-  const [claro, setClaro] = React.useState(() => localStorage.getItem(CLAVE_TEMA) === "claro")
-
-  React.useEffect(() => localStorage.setItem(CLAVE_TEMA, claro ? "claro" : "oscuro"), [claro])
 
   // tras pulsar "Entrenar", baja hasta las gráficas
   React.useEffect(() => {
@@ -137,10 +115,69 @@ export default function PerceptronLab({ onClose }: { onClose: () => void }) {
     Object.assign(sesion, { datos, modelo, letra, lr, epochs })
   }, [datos, modelo, letra, lr, epochs])
 
+  const [codigo, setCodigo] = React.useState(leerCodigo)
+  const [editando, setEditando] = React.useState(false)
+  const [entrenando, setEntrenando] = React.useState(false)
+  const [fallo, setFallo] = React.useState("")
+  const [remotas, setRemotas] = React.useState<number[]>([])
+  const turno = React.useRef(0) // descarta entrenamientos que ya no se esperan
+
+  // con código propio, las predicciones las hace la clase del estudiante
+  React.useEffect(() => {
+    if (!modelo?.propio) return
+    let vigente = true
+    const espera = setTimeout(() => {
+      predecirPython([vector, ...datos.map((d) => d.x)]).then(
+        (p) => vigente && setRemotas(p),
+        (e: Error) => {
+          if (!vigente) return
+          setFallo(e.message)
+          setModelo(null)
+        },
+      )
+    }, 60)
+    return () => {
+      vigente = false
+      clearTimeout(espera)
+    }
+  }, [modelo, vector, datos])
+
+  const olvidarModelo = () => {
+    turno.current++
+    setEntrenando(false)
+    setFallo("")
+    setRemotas([])
+    setModelo(null)
+  }
+
+  const lanzar = async () => {
+    olvidarModelo()
+    const mio = turno.current
+    setEntrenando(true)
+    try {
+      const nuevo = codigo === null ? entrenar(datos, tasa, epochs) : await entrenarPython(codigo, datos, tasa, epochs)
+      if (mio !== turno.current) return
+      setModelo(nuevo)
+      setCorrida((c) => c + 1)
+    } catch (e) {
+      if (mio === turno.current) setFallo((e as Error).message)
+    }
+    if (mio === turno.current) setEntrenando(false)
+  }
+
+  const usarCodigo = (nuevo: string | null) => {
+    guardarCodigo(nuevo)
+    setCodigo(nuevo)
+    olvidarModelo() // el modelo anterior venía de otro código
+    setEditando(false)
+  }
+
   // cerrar con Escape y bloquear el scroll de la página de fondo
   React.useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose()
+      if (e.key !== "Escape") return
+      if (editando) setEditando(false)
+      else onClose()
     }
     document.addEventListener("keydown", onKey)
     const prev = document.body.style.overflow
@@ -149,7 +186,7 @@ export default function PerceptronLab({ onClose }: { onClose: () => void }) {
       document.removeEventListener("keydown", onKey)
       document.body.style.overflow = prev
     }
-  }, [onClose])
+  }, [onClose, editando])
 
   const onDibujo = React.useCallback((v: number[]) => {
     setVector(v)
@@ -170,26 +207,28 @@ export default function PerceptronLab({ onClose }: { onClose: () => void }) {
   }
   const reiniciarDataset = () => {
     setDatos([])
+    setRemotas([])
     lienzo.current?.limpiar()
   }
   // sin modelo no hay curva, predicción ni pesos: igual que al abrir la clase
-  const reiniciarModelo = () => setModelo(null)
+  const reiniciarModelo = olvidarModelo
 
   const z = modelo ? puntaje(vector, modelo) : 0
+  const predicciones = !modelo ? [] : modelo.propio ? remotas : [vector, ...datos.map((d) => d.x)].map((x) => escalon(puntaje(x, modelo)))
+  const [prediccion, ...deDatos] = predicciones
 
   return (
-    <div className={"cv-root pl-root" + (claro ? " pl-claro" : "")} role="dialog" aria-modal="true" aria-label="Módulo 1 · Clase 1">
-      <header className="cv-top">
-        <div className="cv-crumb">
-          <span className="cv-crumb-mod">Módulo 1</span>
-          <span className="cv-crumb-sep">/</span>
-          <span>Clase 1 · El Perceptrón</span>
-        </div>
-        <BotonTema claro={claro} onClick={() => setClaro((v) => !v)} />
-        <button type="button" className="cv-close" onClick={onClose}>
-          Cerrar <kbd>Esc</kbd>
-        </button>
-      </header>
+    <>
+      {barra
+        ? createPortal(
+            <button type="button" className="cv-close" onClick={() => setEditando((v) => !v)} aria-expanded={editando}>
+              Editar perceptrón{codigo !== null ? " •" : ""}
+            </button>,
+            barra,
+          )
+        : null}
+
+      {editando ? <Editor codigo={codigo} onGuardar={usarCodigo} onCerrar={() => setEditando(false)} /> : null}
 
       <div className="cv-scroll">
         <div className="pl">
@@ -264,12 +303,15 @@ export default function PerceptronLab({ onClose }: { onClose: () => void }) {
                 {!puedeEntrenar ? (
                   <p className="pl-aviso">Guarda al menos 1 ejemplo de tu letra y 1 ejemplo de otra letra para entrenar.</p>
                 ) : null}
-                <button type="button" className="pl-primario" disabled={!puedeEntrenar || !tasaValida} onClick={() => {
-                    setModelo(entrenar(datos, tasa, epochs))
-                    setCorrida((c) => c + 1)
-                  }}>
-                  Entrenar Perceptrón
+                <button type="button" className="pl-primario" disabled={!puedeEntrenar || !tasaValida || entrenando} onClick={lanzar}>
+                  {entrenando ? "Ejecutando tu código…" : "Entrenar Perceptrón"}
                 </button>
+                {codigo !== null ? <p className="pl-lectura">Usando tu versión del perceptrón.</p> : null}
+                {fallo ? (
+                  <pre className="pl-aviso is-no pl-error" role="alert">
+                    {fallo}
+                  </pre>
+                ) : null}
               </section>
 
               <section className="pl-card">
@@ -281,7 +323,9 @@ export default function PerceptronLab({ onClose }: { onClose: () => void }) {
                     <div aria-live="polite">
                       {!dibujado ? (
                         <p className="pl-aviso">Dibuja una letra en el lienzo para clasificarla.</p>
-                      ) : escalon(z) === 1 ? (
+                      ) : prediccion === undefined ? (
+                        <p className="pl-aviso">Calculando…</p>
+                      ) : prediccion === 1 ? (
                         <p className="pl-aviso is-ok">¡Es la letra {letra}! (Clase 1)</p>
                       ) : (
                         <p className="pl-aviso is-no">No es {letra} (Clase 0)</p>
@@ -303,11 +347,11 @@ export default function PerceptronLab({ onClose }: { onClose: () => void }) {
           {modelo ? (
             <section ref={panel} key={corrida} className="pl-resultados" aria-label="Visualizaciones del entrenamiento">
               <h2>Radiografía del modelo</h2>
-              <Graficas modelo={modelo} datos={datos} vector={vector} />
+              <Graficas modelo={modelo} datos={datos} vector={vector} predicciones={deDatos} />
             </section>
           ) : null}
         </div>
       </div>
-    </div>
+    </>
   )
 }

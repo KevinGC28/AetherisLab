@@ -1,0 +1,106 @@
+/* ---- Pestañas de la clase ---- */
+.pl-pestanas { flex: none; display: flex; gap: 0.25rem; overflow-x: auto; padding: 0 1.25rem; border-bottom: 1px solid var(--aetheris-border); }
+.pl-pestanas button { padding: 0.7rem 1rem; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--md-default-fg-color--light); font: inherit; font-size: 0.85rem; font-weight: 600; white-space: nowrap; cursor: pointer; }
+.pl-pestanas button[aria-selected="true"] { color: var(--md-accent-fg-color); border-bottom-color: var(--md-accent-fg-color); }
+.pl-vista { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.pl-vista[hidden] { display: none; }
+
+/* ---- Funciones de activación ---- */
+.pl-activaciones { max-width: 72rem; }
+.pl-activaciones section { margin-top: 2.5rem; }
+.pl h2.pl-seccion { font-size: 1.25rem; }
+.pl-seccion + .pl-sub { margin-bottom: 1rem; }
+.pl-par { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; align-items: stretch; }
+.pl-par > .pl-card { justify-content: center; }
+.pl textarea.pl-mini { width: 100%; resize: vertical; padding: 0.8rem; border: 1px solid var(--aetheris-border); border-radius: 10px; background: var(--pl-campo); color: var(--md-default-fg-color); font: 13px/1.55 "JetBrains Mono", ui-monospace, Menlo, monospace; white-space: pre; tab-size: 4; }
+
+.pl-controles { display: flex; flex-wrap: wrap; align-items: end; gap: 1rem 2rem; }
+.pl .pl-tabs button[aria-selected="false"] { background: transparent; }
+.pl-neurona { width: 100%; align-self: center; }
+.pl-neurona text { fill: var(--md-default-fg-color); font-size: 15px; text-anchor: middle; stroke: none; }
+.pl-neurona line, .pl-neurona circle, .pl-neurona rect { fill: var(--pl-panel); stroke: var(--aetheris-border); stroke-width: 2; transition: stroke 0.25s; }
+.pl-neurona g, .pl-neurona text.pl-nodo { opacity: 0.4; transition: opacity 0.25s; }
+.pl-neurona g.is-hecho, .pl-neurona g.is-activo, .pl-neurona text.is-hecho, .pl-neurona text.is-activo { opacity: 1; }
+.pl-neurona .is-hecho circle, .pl-neurona .is-hecho rect, .pl-neurona line.is-hecho { stroke: var(--aetheris-border-hover); }
+.pl-neurona .is-activo circle, .pl-neurona .is-activo rect, .pl-neurona line.is-activo { stroke: var(--md-accent-fg-color); stroke-width: 3; }
+.pl-pasos { display: flex; align-items: center; gap: 1rem; }
+.pl-pasos p { flex: 1; text-align: center; min-height: 3rem; display: block; }
+.pl .pl-pasos button { width: 2.8rem; height: 2.8rem; padding: 0; font-size: 1.2rem; flex: none; }
+
+.pl-siren { width: 100%; max-width: 26rem; aspect-ratio: 1; align-self: center; border-radius: 12px; cursor: crosshair; touch-action: none; }
+.pl-color { display: flex; align-items: center; gap: 0.8rem; }
+.pl-color span { width: 3rem; height: 3rem; border-radius: 10px; }
+.pl-comparar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.6rem; }
+.pl button.pl-muestra { display: flex; flex-direction: column; align-items: center; gap: 0.3rem; padding: 0.4rem; border-radius: 10px; }
+.pl button.pl-muestra[aria-pressed="true"] { border-color: var(--md-accent-fg-color); }
+.pl-muestra canvas { width: 100%; aspect-ratio: 1; border-radius: 6px; }
+
+/* ---- Pista y laboratorio libre ---- */
+.pl-titulo { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.pl .pl-titulo button.pl-bombillo { display: grid; place-items: center; flex: none; width: 2.1rem; height: 2.1rem; padding: 0; color: #d99a00; }
+.pl .pl-titulo button.pl-bombillo[aria-expanded="true"] { border-color: #d99a00; background: rgba(217, 154, 0, 0.14); }
+.pl-pista { padding: 0.6rem 1rem; border: 1px solid rgba(217, 154, 0, 0.45); border-radius: 10px; background: rgba(217, 154, 0, 0.08); overflow-x: auto; }
+.pl-pista .katex { font-size: 1.35rem; }
+.pl-pista .katex-display { margin: 0.4rem 0; }
+
+.pl-libre { max-width: 53.24rem; margin: 0 auto; }
+.pl-zoom { display: flex; justify-content: flex-end; gap: 0.4rem; }
+.pl .pl-zoom button { min-width: 2.1rem; padding: 0.3rem 0.7rem; }
+.pl-plot.pl-movible { cursor: grab; touch-action: none; user-select: none; border: 1px solid var(--aetheris-border); border-radius: 10px; }
+.pl-plot.pl-movible:active { cursor: grabbing; }
+
+@media (max-width: 860px) {
+  .pl-par { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ---- Detección con ReLU ---- */
+.pl-ajustes { margin: 1rem 0; }
+.pl figure.pl-card { margin: 0; gap: 0.5rem; }
+.pl figure.pl-card figcaption { font-size: 0.8rem; font-weight: 600; }
+.pl-escena { width: 100%; aspect-ratio: 8 / 5; image-rendering: pixelated; border-radius: 8px; cursor: crosshair; touch-action: pan-y; }
+
+/* ---- Entrenamiento de la red ---- */
+.pl-deslizadores { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 0.8rem 1.5rem; }
+.pl-red-par { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); }
+.pl-red { width: 100%; }
+.pl-red text { fill: var(--md-default-fg-color); font: 11px ui-monospace, Menlo, monospace; text-anchor: middle; }
+.pl-red circle { fill: var(--pl-panel); stroke: var(--aetheris-border-hover); stroke-width: 1.5; }
+.pl-red .is-inactiva circle { fill: var(--pl-celda); stroke: var(--aetheris-border); }
+.pl-red .is-inactiva text { fill: var(--md-default-fg-color--lighter); }
+.pl-red .is-fuera circle { stroke: var(--md-default-fg-color--lighter); stroke-dasharray: 4 3; }
+.pl-i-inactiva { background: var(--pl-celda); border: 1px solid var(--aetheris-border); }
+.pl-mapa { position: relative; width: 100%; max-width: 20rem; aspect-ratio: 1; align-self: center; cursor: crosshair; }
+.pl-mapa canvas, .pl-mapa svg { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 10px; }
+.pl-historial { width: 100%; }
+.pl-historial text { fill: var(--md-default-fg-color--lighter); font: 11px ui-monospace, Menlo, monospace; }
+.pl-historial circle { fill: var(--md-default-fg-color); }
+
+@media (max-width: 860px) {
+  .pl-red-par { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ---- Tu primer perceptrón ---- */
+.pl-compuerta { display: flex; align-items: center; justify-content: space-around; gap: 1rem; }
+.pl-compuerta > div:first-child { display: flex; flex-direction: column; gap: 1rem; }
+.pl button.pl-interruptor { display: flex; align-items: center; gap: 0.7rem; padding: 0.6rem 0.9rem; font-size: 0.95rem; }
+.pl-interruptor i { position: relative; width: 2.4rem; height: 1.3rem; border-radius: 999px; background: var(--pl-celda); border: 1px solid var(--aetheris-border); }
+.pl-interruptor i::after { content: ""; position: absolute; top: 2px; left: 2px; width: calc(1.3rem - 6px); height: calc(1.3rem - 6px); border-radius: 50%; background: var(--md-default-fg-color--lighter); transition: transform 0.2s; }
+.pl-interruptor[aria-checked="true"] i { background: var(--aetheris-accent-soft); border-color: var(--md-accent-fg-color); }
+.pl-interruptor[aria-checked="true"] i::after { transform: translateX(1.1rem); background: var(--md-accent-fg-color); }
+.pl-and { padding: 1.4rem 1.6rem 1.4rem 1.2rem; border: 2px solid var(--aetheris-border-hover); border-radius: 8px 3rem 3rem 8px; font-weight: 700; letter-spacing: 0.1em; }
+.pl-foco { display: grid; place-items: center; width: 5.5rem; height: 5.5rem; border-radius: 50%; border: 2px solid var(--aetheris-border); transition: 0.25s; }
+.pl-foco strong { font-size: 1.8rem; line-height: 1; }
+.pl-foco.is-on { border-color: var(--md-accent-fg-color); background: var(--aetheris-accent-soft); box-shadow: 0 0 30px var(--aetheris-accent); }
+.pl-tabla { width: 100%; border-collapse: collapse; text-align: center; }
+.pl-tabla th, .pl-tabla td { padding: 0.45rem; border-bottom: 1px solid var(--aetheris-border); }
+.pl-tabla tr.is-activa { background: var(--aetheris-accent-soft); color: var(--md-accent-fg-color); font-weight: 700; }
+.pl .pl-tabla button.pl-opcion { width: 2rem; margin: 0 0.15rem; padding: 0.2rem; }
+.pl .pl-tabla button.pl-opcion[aria-pressed="true"] { border-color: var(--md-accent-fg-color); background: var(--aetheris-accent-soft); }
+.pl-par.pl-arriba { align-items: start; }
+.pl-par.pl-arriba > .pl-card { justify-content: flex-start; }
+.pl form { display: flex; flex-direction: column; gap: 0.7rem; }
+.pl-datos { padding: 0.5rem 0.8rem; border-radius: 8px; background: var(--pl-celda); font-family: ui-monospace, Menlo, monospace; font-size: 0.8rem; }
+.pl-lista { list-style: none; padding: 0; }
+.pl-par.pl-programa { grid-template-columns: minmax(0, 1fr); }
+.pl-par.pl-programa > .pl-card { justify-content: flex-start; }
+.pl-consola { min-height: 12rem; max-height: 26rem; overflow: auto; margin: 0; padding: 0.8rem; border: 1px solid var(--aetheris-border); border-radius: 10px; background: var(--pl-campo); font: 12px/1.55 ui-monospace, Menlo, monospace; white-space: pre-wrap; }

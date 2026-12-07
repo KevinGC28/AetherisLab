@@ -3,7 +3,7 @@
 export const LADO = 8
 export const N_PIXELES = LADO * LADO
 
-export type Modelo = { weights: number[]; bias: number; lossHistory: number[]; biasHistory: number[]; normHistory: number[] }
+export type Modelo = { weights: number[]; bias: number; lossHistory: number[]; biasHistory: number[]; normHistory: number[]; propio?: boolean }
 export type Muestra = { x: number[]; y: 0 | 1 }
 
 /** z = x · w + b */

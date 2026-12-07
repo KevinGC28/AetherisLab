@@ -2,6 +2,7 @@ import * as React from "react"
 import PointBustTemplate from "@/components/ui/point-bust-template"
 import FrostedFolderLookbook, { type FolderSheet } from "../components/modulesComponent"
 import { CLASSES, classKey } from "./classes/registry"
+import { BotonTema } from "./tema"
 
 // el visor (con KaTeX y Markdown) se carga solo cuando se abre una clase
 const ClassViewer = React.lazy(() => import("./classes/ClassViewer"))
@@ -93,15 +94,16 @@ export default function PointBustTemplateDemo() {
 
   return (
     <>
+      <BotonTema className="tema-inicio" />
       <PointBustTemplate />
       {/* pure black behind the folders: drop the tinted glow around them */}
       <style>{".modules .ffl-glow{display:none}"}</style>
-      <section className="modules" style={{ display: "flex", width: "100%", background: "#000" }}>
+      <section className="modules" style={{ display: "flex", width: "100%", background: "var(--sitio-fondo)" }}>
         <div style={{ flex: "1 1 0", minWidth: 0 }}>
-          <FrostedFolderLookbook title="Modulo 1" background="#000" sheets={modulo1} />
+          <FrostedFolderLookbook title="Modulo 1" background="var(--sitio-fondo)" sheets={modulo1} />
         </div>
         <div style={{ flex: "1 1 0", minWidth: 0 }}>
-          <FrostedFolderLookbook title="Modulo 2" background="#000" sheets={modulo2} />
+          <FrostedFolderLookbook title="Modulo 2" background="var(--sitio-fondo)" sheets={modulo2} />
         </div>
       </section>
       {def && abierta ? (

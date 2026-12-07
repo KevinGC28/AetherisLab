@@ -91,6 +91,21 @@
 .pl-calor span:hover { outline: 1px solid var(--md-default-fg-color); }
 .pl-calor + .pl-lectura { text-align: center; }
 
+/* ---- Editor de código ---- */
+.pl-editor { position: absolute; inset: 0; z-index: 3; display: flex; flex-direction: column; gap: 0.8rem; padding: 1.2rem 1.5rem; background: var(--md-default-bg-color); font-size: 0.88rem; }
+.pl-editor header, .pl-editor footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.6rem 1rem; }
+.pl-editor footer p { flex: 1 1 16rem; }
+.pl-editor h2 { font-size: 1.1rem; font-weight: 700; }
+.pl-editor button { padding: 0.5rem 1rem; border: 1px solid var(--aetheris-border); border-radius: 999px; background: transparent; color: var(--md-default-fg-color); font: inherit; font-size: 0.8rem; cursor: pointer; }
+.pl-editor button:hover:not(:disabled) { border-color: var(--aetheris-border-hover); }
+.pl-editor button.pl-primario { background: var(--md-accent-fg-color); border-color: transparent; color: var(--pl-sobre-acento); font-weight: 700; }
+.pl-editor button:disabled { opacity: 0.5; cursor: wait; }
+.pl-codigo { flex: 1; min-height: 0; display: flex; border: 1px solid var(--aetheris-border); border-radius: 12px; overflow: hidden; background: var(--pl-panel); }
+.pl-codigo pre, .pl-codigo textarea { margin: 0; padding: 0.8rem; font: 13px/1.55 "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace; }
+.pl-codigo pre { overflow: hidden; text-align: right; user-select: none; color: var(--md-default-fg-color--lighter); border-right: 1px solid var(--aetheris-border); }
+.pl-codigo textarea { flex: 1; min-width: 0; resize: none; border: 0; outline: 0; background: transparent; color: var(--md-default-fg-color); white-space: pre; tab-size: 4; }
+.pl-aviso.pl-error { max-height: 9rem; overflow: auto; white-space: pre-wrap; font: 12px/1.5 ui-monospace, Menlo, monospace; }
+
 @keyframes pl-sube { from { opacity: 0; transform: translateY(24px); } }
 @keyframes pl-traza { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 @media (prefers-reduced-motion: reduce) { .pl-resultados, .pl-linea { animation: none; } }

@@ -1,0 +1,47 @@
+.kn-principal { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: start; }
+.kn-mapa { position: relative; width: 100%; max-width: 30rem; align-self: center; border: 1px solid var(--aetheris-border); border-radius: 10px; overflow: hidden; background: var(--pl-campo); }
+.kn-mapa canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.kn-mapa svg { position: relative; display: block; width: 100%; cursor: crosshair; touch-action: none; user-select: none; }
+.kn-mapa text { fill: var(--md-default-fg-color--light); font-size: 10px; text-anchor: middle; pointer-events: none; }
+.kn-rio { fill: none; stroke: #4aa3df; stroke-width: 5; opacity: 0.55; }
+.kn-via { fill: none; stroke: var(--md-default-fg-color); stroke-width: 1.6; }
+.kn-otra { fill: none; stroke: var(--md-default-fg-color--lighter); stroke-width: 1; stroke-dasharray: 4 4; }
+.kn-halo { fill: none; stroke: var(--md-default-fg-color); stroke-width: 1.5; }
+.kn-mapa .kn-nuevo circle { stroke: #fff; stroke-width: 2.5; }
+.kn-mapa .kn-nuevo text { fill: #fff; font-size: 13px; font-weight: 700; }
+.pl label.kn-check { flex-direction: row; align-items: center; gap: 0.5rem; }
+.kn-prediccion { padding: 0.8rem 1rem; border: 2px solid; border-radius: 10px; font-size: 1rem; }
+.pl-card.kn-activa { border-color: var(--aetheris-border-hover); }
+.pl label.kn-paso { display: grid; grid-template-columns: minmax(0, 1fr) 7rem 1.2rem; align-items: center; gap: 0.6rem; }
+.pl label.kn-paso input { min-width: 0; }
+.pl input.kn-corto { width: 5rem; text-align: center; }
+.kn-voto { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.kn-voto span { width: 3.5rem; }
+.pl .kn-voto button[aria-pressed="true"] { border-color: var(--md-accent-fg-color); background: var(--aetheris-accent-soft); }
+.kn-fiesta { padding: 0.9rem 1rem; border: 1px solid #00c853; border-radius: 10px; background: rgba(0, 200, 83, 0.1); display: flex; flex-direction: column; gap: 0.5rem; }
+
+/* ---- Programa por piezas ---- */
+.kn-parte { margin-top: 2rem; }
+.kn-parte h3 { font-size: 1.05rem; font-weight: 700; }
+.kn-parte h3 span { margin-left: 0.5rem; color: #00c853; font-size: 0.85rem; }
+.kn-parte .pl-sub { margin: 0.2rem 0 0.8rem; }
+.kn-parte .pl-par.pl-arriba > .pl-card { justify-content: flex-start; }
+.kn-dibujo { width: 100%; max-width: 12rem; align-self: center; }
+.kn-dibujo text { fill: var(--md-default-fg-color); font-size: 12px; text-anchor: middle; }
+.kn-lado { fill: none; stroke: var(--md-default-fg-color--lighter); stroke-width: 1.5; stroke-dasharray: 4 4; }
+.kn-lado.is-on { stroke: #d99a00; stroke-width: 3; stroke-dasharray: none; }
+.kn-recta { stroke: var(--md-accent-fg-color); stroke-width: 3; }
+.kn-punto { fill: var(--md-accent-fg-color); }
+.kn-mono { font-family: ui-monospace, Menlo, monospace; font-size: 0.8rem; }
+.pl-tabla tr.kn-fuera { opacity: 0.35; }
+.kn-fichas { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.kn-fichas span { padding: 0.35rem 0.6rem; border: 2px solid; border-radius: 8px; font: 0.8rem ui-monospace, Menlo, monospace; }
+.kn-fichas span.is-elegida { background: var(--aetheris-accent-soft); box-shadow: 0 0 12px var(--aetheris-accent); }
+.kn-barras { display: flex; flex-direction: column; gap: 0.5rem; }
+.kn-barras div { display: grid; grid-template-columns: 5rem minmax(0, 1fr) 1.5rem; align-items: center; gap: 0.5rem; }
+.kn-barras i { height: 0.9rem; border-radius: 4px; transition: width 0.4s, opacity 0.3s; }
+.pl-consola.kn-programa { max-height: 20rem; white-space: pre; }
+
+@media (max-width: 860px) {
+  .kn-principal { grid-template-columns: minmax(0, 1fr); }
+}
